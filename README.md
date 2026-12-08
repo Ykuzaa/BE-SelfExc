@@ -23,18 +23,18 @@ The random generator is seeded, so all results of the report can be reproduced (
 
 The project splits along the questions of the BE. Each part has some theory, some code and a result to present.
 
-| | Person A — the model and its parameters | Person B — claim sizes and impact strength | Person C — ruin and premium |
+| | Person A — the model | Person B — what changes compared with Poisson | Person C — ruin and course results |
 |---|---|---|---|
-| Notebook sections | 1, 2, 3, 4 | 5, effect of $\alpha$ on ruin (end of 6.2) | 6.1, 6.2, 6.3, 7 |
-| Theory | Poisson reminders, construction by thinning, $\mathbb{E}[N_t]$ with the Mecke formula, weight 2 of the second chaos, role of $\mu$, $\alpha$, $\beta$ and conditions on the parameters | Discrete and continuous claim size distributions with the same mean, effect of the impact strength $\alpha$ on ruin | Ruin checked after jumps, expected value premium principle, jumps of size $k>1$, what becomes of the course properties (Wald, net profit, Lundberg) |
-| Code | Algorithm 1, `sauts_N`, `simule_impact`, `esperance_impact`, Monte Carlo check of $\mathbb{E}[N_t]$, table of configurations, sample paths | The five claim size distributions, ruin as a function of $\alpha$ | Ruin computation (`marge_min`, `psi`), comparison of Poisson and impact model with both premiums and the five laws |
-| Main result | How the model works and what each parameter does | Which matters more: the claim law or the impact | How much to charge, what risk is taken, which course results still hold |
-| Depends on | — | A, then C (`psi`) | A |
-| Slides at the oral | 3, 4, 5, 6 | 7, 10 | 8, 9, 11 |
+| Notebook sections | 1, 2, 3 | 4, 5, 6.1 | 6.2, 6.3, 7 |
+| Theory | Cramér–Lundberg and Poisson reminders, construction by thinning, meaning of $\mu$, $\alpha$, $\beta$, conditions and chosen values, $\mathbb{E}[N_t]$ with the Mecke formula | Role of each parameter (clusters, simultaneous claims), discrete and continuous claim size distributions, ruin checked after jumps, expected value premium | Ruin with both premiums, effect of $\alpha$ and of the claim law on ruin, jumps of size $k>1$, what becomes of the course properties (Wald, net profit, Lundberg) |
+| Code | Algorithm 1, `sauts_N`, `simule_impact`, `esperance_impact`, Monte Carlo check of $\mathbb{E}[N_t]$ | Table of configurations, sample paths, the five claim size distributions, `marge_min`, `psi` | Comparison of Poisson and impact model with both premiums and the five laws, ruin as a function of $\alpha$ |
+| Main result | How the model works and how many claims it produces | What the model brings compared with Poisson, and how ruin is computed | How much to charge, what risk is taken, which course results still hold |
+| Depends on | — | A | A, B (`psi`) |
+| Slides at the oral | 3, 4, 5, 6 | 7, 8 | 9, 10, 11 |
 
 How to organise:
 
 1. Together at the start: fix the parameters ($\mu$, $\alpha$, $\beta$, $T$, $\eta$, `facteur`) and the function names.
-2. Person A delivers the simulation functions first. Person C then delivers the ruin function `psi`. Meanwhile, C can test the ruin code with the Poisson model and B can work on section 5, which does not need it.
+2. Person A delivers the simulation functions first. Person B then delivers the ruin function `psi`, which C uses for the results. Meanwhile, C can prepare the table of course properties.
 3. Together at the end: the summary, the conclusion and the report layout. Everyone reads the other parts to be able to answer any question at the oral.
-4. At the oral, slides 1, 2 and 12 (title, question and takeaways) are presented together.
+4. At the oral the slides follow the report: A (3–6), B (7–8), then C (9–11). Slides 1, 2 and 12 (title, question and takeaways) are presented together.

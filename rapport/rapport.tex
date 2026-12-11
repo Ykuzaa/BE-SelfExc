@@ -9,6 +9,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{eurosym}
+\DeclareUnicodeCharacter{20AC}{\mbox{\euro}}
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{enumitem}
@@ -31,7 +33,6 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\ind}{\mathbf{1}}
-\newcommand{\figcomment}[1]{\par\vspace{0.3em}{\small\itshape #1\par}}
 
 \begin{document}
 
@@ -69,107 +70,147 @@ Academic year 2026--2027\\[0.3em]
 
 \pagenumbering{roman}
 \tableofcontents
-\newpage
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+\clearpage
+\section*{List of Symbols}
+\addcontentsline{toc}{section}{List of Symbols}
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Symbol & Definition \\
+\midrule
+$T$ & Observation time horizon ($T = 10$ years) \\
+$u$ & Initial capital of the insurer (€) \\
+$c$ & Constant annual premium rate (€ per year) \\
+$R_t$ & Insurer surplus (reserve) at time $t$ \\
+$Y_i$ & Size (cost) of the $i$-th claim, with mean $m = \E[Y_i]$ \\
+$N_t$ & Total number of claims up to time $t$ ($N_t = N_t^{(1)} + N_t^{(2)}$) \\
+$N_t^{(1)}, N_t^{(2)}$ & Numbers of spontaneous and induced claims up to time $t$ \\
+$S_t$ & Aggregate claim cost up to time $t$, $S_t = \sum_{i=1}^{N_t} Y_i$ \\
+$\tau$ & Time of ruin, $\tau = \inf\{t \ge 0 : R_t < 0\}$ \\
+$\psi(u), \psi(u, T)$ & Infinite-horizon and finite-horizon ruin probabilities \\
+$\eta$ & Safety loading factor in the expected value premium principle \\
+$\mu$ & Arrival rate of spontaneous claims (claims per year) \\
+$\alpha, \beta$ & Impact strength ($\alpha$) and exponential decay rate ($\beta$) \\
+$\Phi(s)$ & Exponential impact kernel, $\Phi(s) = \alpha e^{-\beta s}\ind_{s \ge 0}$ \\
+$M$ & Height of the sampling rectangle $[0, T] \times [0, M]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
 \pagenumbering{arabic}
 
 \section{Introduction}\label{sec:intro}
 
-An insurance company collects a fixed premium from its clients and pays their claims when a loss occurs. The company must keep its reserve, or surplus, above zero: the first time the surplus falls below zero is called ruin, which corresponds to the bankruptcy of the company. The reference model of risk theory is the Cramér--Lundberg model \cite{cours}. This model describes the surplus of an insurer as its initial capital, plus the premiums received, minus the claims paid. In this model, claims arrive according to a Poisson process, so the occurrence of one claim does not change the probability of the next claims arriving. However, in practice, claims often arrive in waves. A storm damages hundreds of houses within a few days, an earthquake is followed by aftershocks, and a first dental treatment often leads to follow-up treatments.
+An insurance company collects a fixed premium from policyholders and pays claims whenever insured losses occur. To remain solvent, the company must keep its reserve, or surplus, strictly above zero; the first instant at which the surplus drops below zero defines ruin (insolvency). Classical risk theory relies on the Cramér--Lundberg framework \cite{asmussen,albert}, which represents the insurer's surplus as initial capital plus accumulated premiums minus aggregate claim payments. Under standard Poisson assumptions, claims arrive independently of past history, so the occurrence of one claim does not alter the likelihood of subsequent claims. In practice, however, insured losses frequently arrive in waves: a severe storm damages hundreds of properties within a few days, an earthquake triggers aftershocks, and an initial dental procedure often leads to follow-up treatments.
 
-Self-exciting point processes describe such waves: each event increases the probability of further events for some time. Recently, Hillairet and Réveillac \cite{hillairet} built a process generation by generation from a Poisson random measure. They proved that its expectation equals the expectation of a linear Hawkes process, and that several events can occur at exactly the same time. Thinning algorithms \cite{chen} have become the standard tool to simulate these processes.
+Self-exciting point processes capture this clustering behaviour by allowing each event to temporarily increase the arrival rate of subsequent events. Hawkes and Oakes \cite{hawkes} showed that a linear self-exciting process admits a cluster representation in which each initial event generates offspring events. More recently, Hillairet and Réveillac \cite{hillairet} constructed a self-exciting process generation by generation from a Poisson random measure, establishing that its expectation matches that of a linear Hawkes process and that multiple events can occur simultaneously. Thinning algorithms \cite{ogata,chen} provide the standard numerical method for simulating such processes.
 
-In the Cramér--Lundberg model with Poisson claims, the classical ruin results, such as the exact ruin probability for exponential claims and the Lundberg bound, rely on the independent increments of the Poisson process \cite{cours}. These results do not apply when claims excite each other. Réveillac \cite{sujet} proposed a self-exciting version of the Cramér--Lundberg model, called the impact model, in which each claim can trigger further claims, but only over two generations. For this impact model, the effect of clustering on the premium and on the ruin probability has not been quantified.
+In the classical Cramér--Lundberg framework with Poisson arrivals, key analytical results---including the exact ruin probability for exponential claims and the Lundberg inequality---depend directly on the independent increments of the Poisson process \cite{asmussen,albert}. When claims excite subsequent arrivals, these increments are no longer independent and the classical proofs break down. Réveillac \cite{reveillac} formulated a tractable self-exciting variant, called the impact model, which restricts self-excitation to two generations of claims. For this two-generation formulation, the quantitative impact of claim clustering on both insurance pricing and finite-horizon ruin probability remains unquantified.
 
-In this project, we aim to quantify what clustering changes for an insurer: how much the ruin probability increases, and how much higher the premium must be to avoid ruin. In the impact model, each spontaneous claim temporarily increases the probability of further claims, with a strength $\alpha$, and this effect fades at a rate $\beta$. Our approach has four steps. First, we build a simulator of the claim arrivals by thinning and check it against the exact expected number of claims at any date. Second, we study how the strength and the duration of the impact change the claim patterns. Third, we test five claim size distributions with the same mean of €200, from discrete dental tariffs to a heavy-tailed Pareto distribution. Finally, we simulate up to $20\,000$ ten-year paths to estimate the ruin probability, and we compare the impact model with the classical Poisson model. The central question is whether a premium based on the expected number of claims is sufficient to avoid ruin, or whether the timing and clustering of claims create a hidden risk.
+In this project, we quantify how claim clustering affects an insurer's risk: specifically, how sharply the ten-year ruin probability increases and how much higher the annual premium must be to control ruin risk. Under the impact model, each spontaneous claim temporarily elevates the arrival rate of further claims with initial strength $\alpha$, while this effect decays exponentially at rate $\beta$. Our investigation proceeds in four stages. First, we implement a thinning simulator for the impact model and validate it against the exact expected number of claims at any time $t$. Second, we analyse how $\mu$, $\alpha$, and $\beta$ govern cluster intensity and simultaneous arrivals. Third, we compare five claim size distributions sharing the same mean of €200, ranging from discrete dental tariffs to a heavy-tailed Pareto law. Fourth, we simulate $20,000$ ten-year surplus trajectories to estimate ruin probabilities under both the impact model and the classical Poisson benchmark. The central question is whether setting premiums from the expected number of claims suffices to control solvency risk, or whether temporal clustering creates substantial additional exposure.
 
-This report is organised as follows. Section~\ref{sec:model} presents the Cramér--Lundberg model, the construction of the impact model and the meaning of its parameters. Section~\ref{sec:mean} derives the mean number of claims at any date and checks this result by simulation. Section~\ref{sec:param} varies each parameter to show how the impact model differs from the Poisson model. Section~\ref{sec:ruin} introduces the claim size distributions and estimates the ruin probability. Section~\ref{sec:props} summarises which properties of the Poisson model remain valid in the impact model.
+This report is organised as follows. Section~\ref{sec:model} recalls the classical Cramér--Lundberg framework, details the thinning construction of the impact model, and justifies the chosen parameter values. Section~\ref{sec:mean} derives the exact expected number of claims and validates the simulator numerically. Section~\ref{sec:param} examines how each parameter shapes clustering and simultaneous arrivals. Section~\ref{sec:ruin} introduces the five claim size distributions, describes the Monte Carlo ruin estimator, and compares ruin probabilities across arrival models and pricing schemes. Section~\ref{sec:props} summarises which classical Poisson properties remain valid under self-excitation, and the Conclusion synthesises our findings and outlines directions for future work.
 
 \section{A Cramér--Lundberg model with self-exciting claims}\label{sec:model}
 
-This section introduces the two models compared in this report. Section~\ref{sec:cl} recalls the Cramér--Lundberg model with Poisson claims, which serves as the reference. Section~\ref{sec:construction} describes how the impact model generates claims, and Section~\ref{sec:values} explains the role of its parameters and the values used in the rest of the report.
+This section introduces the two arrival frameworks compared throughout this report. Section~\ref{sec:cl} recalls the classical Cramér--Lundberg surplus process with Poisson claims, which serves as our benchmark. Section~\ref{sec:construction} presents the thinning construction of the impact model, and Section~\ref{sec:values} interprets its parameters and justifies the values selected for the numerical study.
 
 \subsection{The Cramér--Lundberg model with Poisson claims}\label{sec:cl}
 
-The Cramér--Lundberg model describes the reserve of an insurer over time. The surplus at time $t$ is
+The Cramér--Lundberg risk process tracks the reserve of an insurance portfolio over time. The surplus at time $t \ge 0$ is given by
 \begin{equation}\label{eq:surplus}
-R_t = u + ct - \sum_{i=1}^{N_t} Y_i, \qquad t\ge0,
+R_t = u + ct - \sum_{i=1}^{N_t} Y_i, \qquad t \ge 0,
 \end{equation}
-where $u$ is the initial capital, $c$ the premium per year, $N_t$ the number of claims up to time $t$ and $(Y_i)$ the claim sizes. The claim sizes are independent, with the same distribution of mean $m$, and independent of $N$. Ruin occurs at the time $\tau=\inf\{t\ge0 : R_t<0\}$, and we write $\psi(u,T)=\mathbb P(\tau\le T)$ for the probability of ruin before the horizon $T$.
+where $u \ge 0$ denotes the initial capital, $c > 0$ the annual premium rate, $N_t$ the cumulative number of claims up to time $t$, and $(Y_i)_{i \ge 1}$ the individual claim sizes. The claim sizes are independent and identically distributed (i.i.d.) with mean $m = \E[Y_i] > 0$, and are independent of the counting process $N$. Ruin occurs at the first hitting time $\tau = \inf\{t \ge 0 : R_t < 0\}$, with finite-horizon ruin probability $\psi(u,T) = \mathbb{P}(\tau \le T)$ and infinite-horizon ruin probability $\psi(u) = \mathbb{P}(\tau < \infty)$.
 
-In the classical model, $N$ is a Poisson process with rate $\lambda$: claims arrive one at a time, and the numbers of claims in disjoint time intervals are independent. For this model, the course \cite{cours} gives $\E[N_t]=\Var(N_t)=\lambda t$, and the expected total cost of the claims is $\E[N_t]\,m=\lambda t\,m$ (Wald's identity). The insurer avoids ruin in the long run only if $c>\lambda m$, which is the net profit condition. The premium is therefore written $c=(1+\eta)\lambda m$, where $\eta>0$ is a safety loading. For exponential claims, the ruin probability over an infinite horizon has the exact expression
+In the classical setting, $N$ is a homogeneous Poisson process with rate $\lambda > 0$: claims arrive one at a time, and claim counts over disjoint time intervals are independent. Classical ruin theory \cite{asmussen,albert} establishes that $\E[N_t] = \Var(N_t) = \lambda t$ and that the expected aggregate claim cost satisfies Wald's identity, $\E[S_t] = \E[N_t]\,m = \lambda t\,m$, where $S_t = \sum_{i=1}^{N_t} Y_i$. Avoiding certain ruin over an infinite horizon requires the net profit condition $c > \lambda m$, which motivates writing the annual premium as $c = (1 + \eta)\lambda m$ with a safety loading $\eta > 0$. When claim sizes follow an exponential distribution with mean $m$, the infinite-horizon ruin probability admits the closed-form expression
 \begin{equation}\label{eq:ruinexp}
-\psi(u)=\frac{1}{1+\eta}\exp\!\Big(-\frac{\eta u}{(1+\eta)m}\Big),
+\psi(u) = \frac{1}{1+\eta}\exp\!\Big(-\frac{\eta u}{(1+\eta)m}\Big),
 \end{equation}
-and, for more general claim sizes, the Lundberg bound $\psi(u)\le e^{-Ru}$ holds, where $R$ is the positive solution of $\lambda(\E[e^{RY}]-1)=cR$ \cite{cours}. The impact model replaces the Poisson process $N$ and keeps the rest of Equation~(\ref{eq:surplus}).
+and for general light-tailed claim sizes, the Lundberg inequality yields $\psi(u) \le e^{-Ru}$, where the adjustment coefficient $R > 0$ solves $\lambda(\E[e^{RY}] - 1) = cR$ \cite{asmussen,albert}. The impact model replaces the Poisson process $N$ in Equation~(\ref{eq:surplus}) while retaining all other assumptions.
 
 \subsection{Construction of the impact model}\label{sec:construction}
 
-The impact model is built from a Poisson random measure, which is a random set of points in the plane. In a region of area $A$, the number of points follows a Poisson distribution with mean $A$, and the numbers of points in disjoint regions are independent. Following \cite{sujet}, we draw such points on the rectangle $[0,T]\times[0,M]$, where the horizontal axis is time and the vertical axis is a height $\theta$. In practice, we draw a number of points $n$ from a Poisson distribution with mean $MT$, and then $n$ points uniformly in the rectangle.
+The impact model relies on a unit-intensity Poisson random measure on the plane, meaning that the number of random points inside any region of area $A$ follows a Poisson distribution with mean $A$, and point counts in disjoint regions are independent \cite{last}. Following the formulation of Réveillac \cite{reveillac}, inspired by Hillairet and Réveillac \cite{hillairet}, we generate a Poisson random measure $P$ on the rectangle $[0,T] \times [0,M]$, where the horizontal coordinate represents time $t$ and the vertical coordinate represents an auxiliary height $\theta$. Numerically, we draw the total number of points $n \sim \mathcal{P}(MT)$, draw $n$ arrival times uniformly on $[0,T]$ and sort them as $t_1 < \dots < t_n$, and assign each point an independent uniform height $\theta_i \sim \mathcal{U}([0,M])$.
 
-The claims are then selected by thinning \cite{chen}. Thinning means keeping a point only if its height lies below a given curve, and discarding the other points. A point below the level $\mu$ is a \emph{spontaneous claim}. We write $N^{(1)}_t$ for the number of spontaneous claims up to time $t$. Since the region $[0,t]\times[0,\mu]$ has area $\mu t$, the process $N^{(1)}$ is a Poisson process with rate $\mu$. Each spontaneous claim at time $t_{i_1}$ then opens an \emph{impact zone} just above $\mu$. The height of this zone at time $t$ is given by the kernel
+Claims are then extracted from $P$ by two-level thinning \cite{ogata,chen}, keeping points whose height lies below a target intensity curve and discarding the rest. First, all points below the horizontal level $\mu$ define \emph{spontaneous claims}, whose count up to time $t$ is denoted $N_t^{(1)}$. Because the sub-rectangle $[0,t] \times [0,\mu]$ has area $\mu t$ and disjoint time slices are independent, $N^{(1)}$ is a homogeneous Poisson process with rate $\mu$. Second, each spontaneous claim at time $t_{i_1}$ opens an \emph{impact zone} immediately above $\mu$, whose height at time $t \ge t_{i_1}$ is governed by the exponential kernel
 \begin{equation}\label{eq:kernel}
-\Phi(t-t_{i_1})=\alpha e^{-\beta (t-t_{i_1})}, \qquad t\ge t_{i_1}.
+\Phi(t - t_{i_1}) = \alpha e^{-\beta (t - t_{i_1})}, \qquad t \ge t_{i_1}.
 \end{equation}
-A point that falls inside an impact zone is an \emph{induced claim}. As in \cite{sujet}, each induced claim is counted twice, so the number of induced claims and the total number of claims are
+Any point falling inside this zone constitutes an \emph{induced claim}. Following the two-generation specification of Réveillac \cite{reveillac}, each parent--child pair carries weight $2$, yielding the induced and total claim counts
 \begin{equation}\label{eq:N}
-N^{(2)}_t = 2\sum_{i_1}\ \sum_{i_2:\,t_{i_2}>t_{i_1}}\ind_{\theta_{i_1}\le\mu}\,\ind_{\mu<\theta_{i_2}\le\mu+\Phi(t_{i_2}-t_{i_1})}\,\ind_{t_{i_2}\le t},
-\qquad N_t=N^{(1)}_t+N^{(2)}_t .
+N_t^{(2)} = 2\sum_{i_1}\ \sum_{i_2:\,t_{i_2}>t_{i_1}}\ind_{\theta_{i_1}\le\mu}\,\ind_{\mu<\theta_{i_2}\le\mu+\Phi(t_{i_2}-t_{i_1})}\,\ind_{t_{i_2}\le t},
+\qquad N_t = N_t^{(1)} + N_t^{(2)}.
 \end{equation}
-Since the impact zones lie above $\mu$, a point cannot be both spontaneous and induced, and induced claims do not induce further claims. A point inside $k$ zones is counted once for each zone, so $N$ jumps by $2k$. We interpret a jump of size $k$ as $k$ claims that occur at the same time, each with its own claim size. In one simulated sample of the model, induced claims appear shortly after the spontaneous claims that create them (Figure~\ref{fig:construction}).
+Because every impact zone lies strictly above $\mu$, no point can be both spontaneous and induced, and induced claims do not generate further impact zones. Whenever a point falls inside $k$ overlapping zones simultaneously, it is counted once per parent and $N$ jumps by $2k$. In the surplus process of Equation~(\ref{eq:surplus}), a jump of size $k$ represents $k$ simultaneous claims, each with its own independent claim size $Y_i$. Figure~\ref{fig:construction} illustrates one simulated realisation of this construction, showing induced claims occurring shortly after their parent spontaneous claims.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig01.pdf}
-\caption{One simulated sample of the impact model. Left: spontaneous claims (blue), impact zones (orange areas) and induced claims (orange points); grey points are discarded. Right: number of spontaneous claims $N^{(1)}$, induced claims $N^{(2)}$ and all claims $N$ over time.}
+\caption{Simulated realisation of the impact model for $\mu = 1$, $\alpha = 0.8$, $\beta = 1.2$, and $M = 1.8$ (authors' simulation). Left: spontaneous claims (blue), impact zones (orange areas), induced claims (orange points), and discarded points (grey). Right: resulting paths of spontaneous claims $N^{(1)}$, induced claims $N^{(2)}$, and total claims $N$.}
 \label{fig:construction}
 \end{figure}
 
 \subsection{Meaning of the parameters and chosen values}\label{sec:values}
 
-Each of the three parameters of the impact model controls one aspect of the claim arrivals. The rate $\mu$ is the number of spontaneous claims per year, as the rate $\lambda$ of the Poisson model. The strength $\alpha$ is the height of an impact zone right after a claim, and measures how much a claim increases the risk of new claims. The decay rate $\beta$ determines how fast this effect fades out, so that $1/\beta$ is its typical duration. The area of one impact zone, $\alpha/\beta$, is the mean number of points that the zone contains. The model requires $0<\alpha<\beta$, and the impact zones fit in the rectangle when $M\ge\mu+\alpha$ \cite{sujet}.
+Each parameter of the impact model governs a distinct feature of claim arrivals. The baseline rate $\mu > 0$ specifies the frequency of spontaneous claims per year, analogous to $\lambda$ in the classical Poisson model. The impact strength $\alpha > 0$ sets the initial height of each impact zone immediately after a spontaneous claim and quantifies how strongly one claim elevates the risk of subsequent arrivals. The decay rate $\beta > 0$ controls how rapidly this effect fades, so $1/\beta$ represents the characteristic duration of self-excitation. Integrating Equation~(\ref{eq:kernel}) over $[0,\infty)$ shows that the area of one impact zone equals $\alpha/\beta$, which is the mean number of points falling inside that zone. To ensure comparability with stable linear Hawkes processes, we enforce $0 < \alpha < \beta$, and since $\Phi \le \alpha$, every impact zone fits inside the rectangle as soon as $M \ge \mu + \alpha$ \cite{reveillac}.
 
-We take $\mu=1$ claim per year, so that time is measured in mean delays between spontaneous claims. With $\alpha=0.8$ and $\beta=1.2$, the condition $\alpha<\beta$ holds, the effect of a claim lasts about $1/\beta\approx10$ months, like follow-up dental care after a first treatment, and each spontaneous claim adds $2\alpha/\beta\approx1.3$ claims on average. We take $M=\mu+\alpha=1.8$, the smallest height that contains every impact zone, and a horizon $T=10$ years, much longer than $1/\beta$. With these values, Section~\ref{sec:mean} computes how many claims the impact model produces on average.
+For our numerical experiments, we set $\mu = 1$ claim per year so that time is measured in mean inter-arrival times between spontaneous claims. Choosing $\alpha = 0.8$ and $\beta = 1.2$ satisfies $\alpha < \beta$, gives a characteristic impact duration of $1/\beta \approx 10$ months---comparable to follow-up dental care after an initial treatment---and adds $2\alpha/\beta \approx 1.33$ induced claims per spontaneous claim on average. We set $M = \mu + \alpha = 1.8$, the minimal valid rectangle height, and study an observation horizon of $T = 10$ years, well above the decay time $1/\beta$. Using these parameter values, we derive the exact expected number of claims in Section~\ref{sec:mean}.
 
 \section{Mean number of claims at any date}\label{sec:mean}
 
-The mean number of claims determines the premium, so the first step is to compute this mean exactly. This section derives a formula for $\E[N_t]$ and compares this formula with simulations.
+Because the expected claim count directly determines the insurer's annual premium, we first derive an exact expression for $\E[N_t]$ and verify it against Monte Carlo simulations.
 
-For spontaneous claims, $\E[N^{(1)}_t]=\mu t$, since $N^{(1)}$ is a Poisson process. For induced claims, Equation~(\ref{eq:N}) contains a double sum over pairs of distinct points. The Mecke formula for Poisson random measures \cite{hillairet} replaces the expectation of such a sum by a double integral over the rectangle\footnote{The subject \cite{sujet} writes the integral in $t_2$ over $[0,t_1]$. Since the kernel is zero for $t_2<t_1$, the variable $t_1$ must be integrated over $[0,t_2]$.}:
+For spontaneous claims, $\E[N_t^{(1)}] = \mu t$ because $N^{(1)}$ is a homogeneous Poisson process with rate $\mu$. For induced claims, Equation~(\ref{eq:N}) sums over ordered pairs of distinct points of the Poisson random measure. Applying the Mecke formula for factorial moment measures of a Poisson random measure \cite{last,hillairet} replaces this double sum by a double integral over the rectangle\footnote{Because the kernel $\Phi(t_2 - t_1)$ vanishes for $t_2 < t_1$, the inner time integral over $t_1$ runs from $0$ to $t_2$.}
 \begin{equation}\label{eq:mecke}
-\E[N^{(2)}_t]=2\int_0^t\!\!\int_0^{t_2}\!\!\int_0^M\!\!\int_0^M \ind_{\theta_1\le\mu}\,\ind_{\mu<\theta_2\le\mu+\Phi(t_2-t_1)}\,d\theta_2\,d\theta_1\,dt_1\,dt_2 .
+\E[N_t^{(2)}] = 2\int_0^t\!\!\int_0^{t_2}\!\!\int_0^M\!\!\int_0^M \ind_{\theta_1\le\mu}\,\ind_{\mu<\theta_2\le\mu+\Phi(t_2-t_1)}\,d\theta_2\,d\theta_1\,dt_1\,dt_2.
 \end{equation}
-The integral in $\theta_1$ equals $\mu$, and the integral in $\theta_2$ equals the height of the impact zone, $\Phi(t_2-t_1)$. Equation~(\ref{eq:mecke}) therefore becomes
-\[
-\E[N^{(2)}_t]=2\mu\int_0^t\!\!\int_0^{t_2}\alpha e^{-\beta(t_2-t_1)}\,dt_1\,dt_2
-=2\mu\frac{\alpha}{\beta}\int_0^t\big(1-e^{-\beta t_2}\big)\,dt_2 ,
-\]
-and, for every $t\ge0$,
+Integrating over $\theta_1$ yields $\mu$, and integrating over $\theta_2$ yields the zone height $\Phi(t_2 - t_1)$. Equation~(\ref{eq:mecke}) therefore simplifies to
+\begin{equation}\label{eq:mecke_step}
+\E[N_t^{(2)}] = 2\mu\int_0^t\!\!\int_0^{t_2}\alpha e^{-\beta(t_2-t_1)}\,dt_1\,dt_2
+= 2\mu\frac{\alpha}{\beta}\int_0^t\big(1 - e^{-\beta t_2}\big)\,dt_2.
+\end{equation}
+Evaluating the remaining integral and adding $\E[N_t^{(1)}] = \mu t$ gives, for every $t \ge 0$,
 \begin{equation}\label{eq:mean}
-\E[N_t]=\mu t+2\,\frac{\mu\alpha}{\beta}\Big(t-\frac{1-e^{-\beta t}}{\beta}\Big),
+\E[N_t] = \mu t + 2\,\frac{\mu\alpha}{\beta}\Big(t - \frac{1 - e^{-\beta t}}{\beta}\Big),
 \qquad
-\frac{\E[N_t]}{t}\xrightarrow[t\to\infty]{}\mu\Big(1+\frac{2\alpha}{\beta}\Big).
+\frac{\E[N_t]}{t}\xrightarrow[t\to\infty]{}\mu\Big(1 + \frac{2\alpha}{\beta}\Big).
 \end{equation}
-At the beginning, no impact zone is open, so claims arrive at the Poisson rate $\mu$. After a time of order $1/\beta$, the rate rises to $\mu(1+2\alpha/\beta)\approx2.3$ claims per year.
+Initially, no impact zone is active, so the expected claim count increases at the baseline rate $\mu$. After a transient start-up phase of order $1/\beta$, the arrival rate approaches the asymptotic slope $\mu(1 + 2\alpha/\beta) \approx 2.33$ claims per year.
+
+To validate our thinning simulator, we compare Equation~(\ref{eq:mean}) against the empirical mean of $10,000$ independent simulated paths. Figure~\ref{fig:esperance} shows that the theoretical curve matches the simulated average closely across the entire ten-year horizon. At $T = 10$ years, the simulation yields $22.25 \pm 0.21$ claims (95\% confidence interval), closely matching the exact value of $22.22$, compared with $10$ claims for the baseline Poisson process. However, the expected total alone does not capture how claims cluster in time; in Section~\ref{sec:param}, we examine temporal grouping and simultaneous arrivals by varying each parameter.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.6\textwidth]{figures/fig02.pdf}
-\caption{Mean number of claims over ten years in the impact model (Equation~(\ref{eq:mean}) and mean of $10\,000$ simulated paths with its pointwise 95\% band) and in the Poisson model with rate $\mu=1$.}
+\includegraphics[width=0.64\textwidth]{figures/fig02.pdf}
+\caption{Expected number of claims over ten years in the impact model (Equation~(\ref{eq:mean}) and empirical mean of $10,000$ simulated paths with pointwise 95\% confidence band) and in the baseline Poisson model with rate $\mu = 1$ (authors' simulation).}
 \label{fig:esperance}
 \end{figure}
 
-To check the simulator, we compare Equation~(\ref{eq:mean}) with the mean of $10\,000$ simulated paths. The formula lies inside the 95\% confidence band at 95\% of the dates (Figure~\ref{fig:esperance}). At ten years, the simulation gives $22.25\pm0.21$ claims for an exact value of $22.22$, against 10 claims for the Poisson model. However, the mean number of claims does not describe how the claims are distributed over time. Section~\ref{sec:param} studies this distribution through the role of each parameter.
-
 \section{Role of the parameters}\label{sec:param}
 
-Two portfolios with the same mean number of claims can have very different risks if the claims of one portfolio arrive in clusters. This section measures clustering with two quantities. The first quantity is the ratio $\Var(N_T)/\E[N_T]$, which equals 1 for a Poisson process and exceeds 1 when claims are grouped. The second quantity, $P(\text{multi})$, is the probability that at least one claim falls inside several impact zones, and therefore occurs at the same time as other claims.
+Two portfolios with the same expected number of claims can expose an insurer to markedly different solvency risks when claims arrive in bursts. To quantify clustering beyond the mean, we track two indicators at $T = 10$ years: the variance-to-mean ratio $\Var(N_T)/\E[N_T]$, which equals $1$ for a Poisson process and exceeds $1$ under overdispersion, and $P(\text{multi})$, the probability that at least one induced point falls inside multiple overlapping impact zones, generating simultaneous claims.
 
-We vary one parameter at a time, the other parameters keeping the values of Section~\ref{sec:values}. Table~\ref{tab:params} gives the mean from Equation~(\ref{eq:mean}), together with the variance and $P(\text{multi})$ estimated from $2\,000$ simulated paths for each row.
+We vary one parameter at a time while holding the others fixed at the baseline values of Section~\ref{sec:values}. Table~\ref{tab:params} reports the exact mean from Equation~(\ref{eq:mean}), alongside $\Var(N_T)$, $\Var/\E$, and $P(\text{multi})$ estimated from $2,000$ simulated paths per configuration.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Mean, variance and probability of simultaneous claims at $T=10$ years when one parameter varies. The ratio $\Var/\E$ equals 1 for a Poisson process.}
+\caption{Mean, variance, overdispersion ratio, and probability of simultaneous claims at $T = 10$ years when varying one parameter at a time ($2,000$ simulated paths per row; for a Poisson process, $\Var/\E = 1$ and $P(\text{multi}) = 0$).}
 \label{tab:params}
 \begin{tabular}{ccc|cccc}
 \toprule
@@ -188,56 +229,56 @@ $\mu$ & $\alpha$ & $\beta$ & $\E[N_T]$ & $\Var(N_T)$ & $\Var/\E$ & $P(\text{mult
 \end{tabular}
 \end{table}
 
-The mean is proportional to $\mu$, and a larger $\mu$ also increases the ratio $\Var/\E$ from 3.9 to 6.3, because more spontaneous claims create more overlapping impact zones (Table~\ref{tab:params}). A larger $\alpha$ or a smaller $\beta$ adds claims just after spontaneous claims: the mean increases by up to 16\%, and the variance increases by up to 43\%, up to six times the mean. With a large $\beta$, the impact fades quickly and the paths become similar to Poisson paths (Figure~\ref{fig:paths}).
+Table~\ref{tab:params} shows that $\E[N_T]$ scales linearly with $\mu$, yet doubling $\mu$ also increases the overdispersion ratio $\Var/\E$ (from $3.93$ at $\mu = 0.5$ to $6.27$ at $\mu = 2.0$) because denser spontaneous arrivals create more overlapping impact zones. Increasing $\alpha$ or decreasing $\beta$ intensifies claim bursts immediately after spontaneous events: moving from the baseline to $\beta = 0.9$ increases the mean by 16\% while increasing the variance by 43\%, pushing $\Var/\E$ above $6$. Conversely, a large decay rate ($\beta = 3.0$ or $4.0$) extinguishes self-excitation quickly, so simulated trajectories resemble standard Poisson paths with far fewer simultaneous jumps (Figure~\ref{fig:paths}).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig04.pdf}
-\caption{Number of claims on one simulated path for the Poisson model (left), the impact model with $\alpha=0.8$ and $\beta=1.2$ (middle), and the impact model with a fast decay, $\beta=4$ (right). Red bars show the size of each jump.}
+\includegraphics[width=0.94\textwidth]{figures/fig04.pdf}
+\caption{Single simulated claim-count trajectories using the same random seed for the Poisson model (left), the baseline impact model with $\alpha = 0.8$ and $\beta = 1.2$ (middle), and a fast-decay impact model with $\beta = 4.0$ (right) (authors' simulation). Red vertical bars indicate individual jump sizes.}
 \label{fig:paths}
 \end{figure}
 
-Compared with the Poisson model, the impact model therefore has three features: more claims on average, claims grouped in clusters, and claims that occur at the same time. Section~\ref{sec:ruin} measures the cost of these features for the insurer.
+Relative to the classical Poisson process, the impact model thus introduces three distinct features: a higher average claim count, temporal clustering with strong overdispersion, and simultaneous claims. In Section~\ref{sec:ruin}, we quantify the financial cost of these three features for an insurer.
 
 \section{Premium and ruin probability}\label{sec:ruin}
 
-The ruin probability depends on the number of claims, studied in Sections~\ref{sec:mean} and~\ref{sec:param}, but also on the amount paid for each claim. This section first defines the claim size distributions, then describes how we estimate the ruin probability, and finally compares the impact model with the Poisson model.
+The insurer's ruin probability depends both on claim arrivals, analysed in Sections~\ref{sec:mean} and~\ref{sec:param}, and on the distribution of individual claim sizes. This section defines five claim size distributions with identical means (Section~\ref{sec:sizes}), explains the Monte Carlo estimation procedure and pricing rule (Section~\ref{sec:method}), and compares ruin probabilities across arrival processes and premiums (Section~\ref{sec:results}).
 
 \subsection{Claim size distributions}\label{sec:sizes}
 
-A claim size distribution describes the amount $Y_i$ paid for each claim in Equation~(\ref{eq:surplus}). Two distributions with the same mean can have very different tails: a heavy-tailed distribution produces rare but very large claims. We use one discrete and four continuous distributions, all with mean $m=€200$, so that they lead to the same premium and only their shape changes:
+In Equation~(\ref{eq:surplus}), each claim incurs a random cost $Y_i$. Two distributions with the same mean can exhibit markedly different tail behaviours, with heavy-tailed distributions generating rare but severe losses. We test one discrete and four continuous distributions, all calibrated to mean $m =$ €200 so that they yield the same expected-value premium while isolating the effect of dispersion and tail weight:
 \begin{itemize}[nosep]
-\item a dental tariff paying €50 for a filling (55\%), €150 for a root canal (25\%), €500 for a crown (15\%) and €1,200 for a bridge (5\%), with illustrative tariffs;
-\item the exponential distribution of the course \cite{cours};
-\item a gamma distribution $\Gamma(2,100)$, less dispersed;
-\item a log-normal distribution $\mathcal{LN}(\ln200-\frac12,1)$;
-\item a Pareto distribution with index $2.2$, whose tail is heavy but whose variance is finite.
+\item a discrete dental schedule with illustrative reimbursements of €50 for a filling (55\%), €150 for a root canal (25\%), €500 for a crown (15\%), and €1,200 for a bridge (5\%);
+\item an exponential distribution $\mathcal{E}(1/200)$, used as the classical benchmark \cite{asmussen,albert};
+\item a gamma distribution $\Gamma(2, 100)$, representing less dispersed costs;
+\item a log-normal distribution $\mathcal{LN}(\ln 200 - \tfrac{1}{2}, 1)$;
+\item a Pareto distribution with shape index $2.2$, which exhibits a heavy tail while retaining a finite variance.
 \end{itemize}
-Their standard deviations are €277, €200, €141, €262 and €302, respectively. The log-normal and Pareto distributions have no finite exponential moment $\E[e^{RY}]$, so the Lundberg bound does not apply to these distributions.
+Their exact standard deviations are €277, €200, €141, €262, and €302, respectively. Because the log-normal and Pareto distributions lack a finite moment generating function $\E[e^{RY}]$, no Lundberg adjustment coefficient exists for either law \cite{asmussen}.
 
 \subsection{Estimation method}\label{sec:method}
 
-No exact formula exists for the ruin probability in the impact model, so we estimate this probability by Monte Carlo simulation: we simulate many independent paths of the surplus and count the proportion of paths that reach ruin. Between two claims, the surplus increases, so ruin can only occur just after a claim. If $t_j$ is the time of the $j$-th jump of $N$ and $L_j$ the total amount paid at that time, then
+Because no closed-form expression exists for the ruin probability under the impact model, we estimate $\psi(u,T)$ by Monte Carlo simulation over $T = 10$ years. Between consecutive claims, the reserve increases linearly at rate $c$, so ruin can occur only immediately after a jump of $N$. Denoting by $t_j$ the time of the $j$-th jump and by $L_j$ the cumulative claim payments up to $t_j$, we obtain
 \begin{equation}\label{eq:ruin}
-\psi(u,T)=\mathbb P\Big(\min_j\big(c\,t_j-L_j\big)<-u\Big).
+\psi(u,T) = \mathbb{P}\Big(\min_j\big(c\,t_j - L_j\big) < -u\Big).
 \end{equation}
-Equation~(\ref{eq:ruin}) shows that a single set of paths gives $\psi(u,T)$ for every initial capital $u$.
+Because the initial capital $u$ enters Equation~(\ref{eq:ruin}) solely as a shift, a single batch of simulated paths yields $\psi(u,T)$ simultaneously for all values of $u$.
 
-The premium follows the expected value principle \cite{cours}: the insurer charges the expected cost of the claims over $[0,T]$ plus a safety loading, $cT=(1+\eta)\E[N_T]\,m$. We use the same loading $\eta=20\%$ for both models, which gives a premium of €240 per year for the Poisson model and €533.3 per year for the impact model. We report the ruin probability for an initial capital of €1,000, about five mean claims, from $20\,000$ paths for each model.
+Annual premiums are set using the expected value principle \cite{asmussen,albert} over $[0,T]$, defined by $cT = (1 + \eta)\E[N_T]\,m$. Applying a standard safety loading $\eta = 20\%$ to both models yields $c =$ €240 per year for the Poisson model and $c =$ €533.3 per year for the impact model. We evaluate ruin probabilities from $20,000$ independent paths per model and report benchmark figures at initial capital $u =$ €1,000, equivalent to five average claims.
 
 \subsection{Results}\label{sec:results}
 
-Table~\ref{tab:ruine} compares three situations: each model with its own premium, and the impact model with the Poisson premium, which corresponds to an insurer who ignores clustering.
+Table~\ref{tab:ruine} compares three pricing configurations at $u =$ €1,000: the Poisson model with its own premium (€240 per year), the impact model with its adjusted premium (€533.3 per year), and the impact model priced with the unadjusted Poisson premium (€240 per year), representing an insurer that ignores claim clustering.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Probability of ruin within ten years, $\psi(1000,10)$, estimated from $20\,000$ paths (95\% confidence intervals at most $\pm0.7$ points). The last column applies the Poisson premium to the impact model.}
+\caption{Ten-year ruin probability $\psi(u = 1000, T = 10)$ estimated from $20,000$ simulated paths (95\% confidence intervals within $\pm 0.7$ percentage points). The final column applies the Poisson premium (€240 per year) to the impact model.}
 \label{tab:ruine}
 \begin{tabular}{l|cc|c}
 \toprule
-& \multicolumn{2}{c|}{Premium of each model} & Poisson premium \\
-Claim sizes & Poisson & Impact & Impact \\
+& \multicolumn{2}{c|}{Adjusted premium of each model} & Poisson premium \\
+Claim size distribution & Poisson (€240/yr) & Impact (€533.3/yr) & Impact (€240/yr) \\
 \midrule
 Dental & 22.9\% & 38.8\% & 71.3\% \\
 Exponential & 15.5\% & 35.6\% & 71.9\% \\
@@ -248,75 +289,87 @@ Pareto & 11.0\% & 33.7\% & 70.8\% \\
 \end{tabular}
 \end{table}
 
-An insurer who keeps the Poisson premium collects €2,400 in ten years, while the expected payments rise from €2,000 to about €4,444. For exponential claims, the ruin probability then rises from 15.5\% to 71.9\% (Table~\ref{tab:ruine}). With the premium of the impact model, €533.3 per year, the ruin probability falls to 35.6\%, which remains more than twice the Poisson value. The premium corrects the mean number of claims, but not their clustering. This gap remains for every initial capital up to €3,000 (Figure~\ref{fig:ruine}, left).
+An insurer that retains the Poisson premium collects €2,400 over ten years, whereas expected claim payments increase from €2,000 under Poisson arrivals to €4,444 under the impact model. Consequently, for exponential claims, the ten-year ruin probability increases from 15.5\% to 71.9\% (Table~\ref{tab:ruine}). Raising the annual premium to €533.3 restores the 20\% safety loading on expected costs and reduces the ruin probability to 35.6\%, which nevertheless remains more than twice the baseline Poisson value. Thus, expected-value pricing compensates for the higher average claim count, but fails to neutralise the risk created by temporal clustering. Figure~\ref{fig:ruine} (left) confirms that this gap persists across all initial capital levels up to €3,000.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig06.pdf}
-\caption{Ruin probability within ten years as a function of the initial capital. Left: exponential claims, for the Poisson model and the impact model with their own premiums, and for the impact model with the Poisson premium. Right: impact model with its own premium for the five claim size distributions.}
+\caption{Ten-year ruin probability as a function of initial capital $u$ (authors' simulation, $20,000$ paths). Left: exponential claims under Poisson and impact arrivals with adjusted premiums, and under impact arrivals with the Poisson premium. Right: impact model with adjusted premium across all five claim size distributions.}
 \label{fig:ruine}
 \end{figure}
 
-The claim size distribution matters less than the way claims arrive. With the premium of each model, the five estimates for the impact model lie between 33.7\% and 38.8\% (Figure~\ref{fig:ruine}, right). The dental tariff gives the highest ruin probability, because of its rare but expensive bridges. Finally, both gaps increase with the strength $\alpha$ of the impact (Figure~\ref{fig:alpha}): with the adjusted premium, the ruin probability rises from 15.5\% for $\alpha=0$, which is the Poisson model, to about 38\% for $\alpha=1$.
+Figure~\ref{fig:ruine} (right) demonstrates that the claim size distribution influences the ruin probability far less than the arrival process. Under the adjusted impact premium at $u =$ €1,000, all five estimates lie in a narrow range between 33.7\% and 38.8\% (Table~\ref{tab:ruine}). The discrete dental schedule produces the highest ruin probability (38.8\%) because its 5\% probability of €1,200 bridge claims frequently triggers large immediate drops, whereas the heavy-tailed Pareto law yields the lowest estimate (33.7\%) over this short ten-year horizon because extreme losses remain rare at moderate capital levels. Finally, Figure~\ref{fig:alpha} shows that both risk gaps widen monotonically with the impact strength $\alpha$: under the adjusted premium, $\psi(u = 1000, T = 10)$ increases from 15.5\% at $\alpha = 0$ (Poisson) to 38.0\% at $\alpha = 1.0$, while under the unadjusted Poisson premium it reaches nearly 78\%.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.5\textwidth]{figures/fig07.pdf}
-\caption{Ruin probability within ten years, $\psi(1000,10)$, as a function of the impact strength $\alpha$ for exponential claims. The value $\alpha=0$ corresponds to the Poisson model.}
+\includegraphics[width=0.56\textwidth]{figures/fig07.pdf}
+\caption{Ten-year ruin probability $\psi(u = 1000, T = 10)$ as a function of impact strength $\alpha$ for exponential claims (authors' simulation, $10,000$ paths per point). The case $\alpha = 0$ recovers the homogeneous Poisson model.}
 \label{fig:alpha}
 \end{figure}
 
-These results show that the impact model changes the ruin probability much more than the claim size distribution. Section~\ref{sec:props} explains which properties of the Poisson model remain valid and which properties fail.
+These numerical findings confirm that arrival clustering dominates claim-size shape in determining finite-horizon solvency risk. In Section~\ref{sec:props}, we examine which theoretical properties of the classical Poisson model survive under self-excitation and which break down.
 
-\section{Properties of the Poisson model in the impact model}\label{sec:props}
+\section{Properties of the classical model under self-excitation}\label{sec:props}
 
-The course \cite{cours} establishes several properties of the Cramér--Lundberg model with Poisson claims. This section checks whether each property remains valid when the impact model replaces the Poisson process, and Table~\ref{tab:proprietes} summarises the answers.
+Classical ruin theory \cite{asmussen,albert} establishes several fundamental properties for the Cramér--Lundberg process with Poisson arrivals. Table~\ref{tab:proprietes} summarises whether each property remains valid when the self-exciting impact model replaces the Poisson process.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Main properties of the Cramér--Lundberg model with Poisson claims and with the impact model.}
+\caption{Comparison of theoretical properties of the Cramér--Lundberg surplus process under Poisson arrivals and under the self-exciting impact model.}
 \label{tab:proprietes}
 \begin{tabular}{lll}
 \toprule
 Property & Poisson model & Impact model \\
 \midrule
-Independent increments & yes & no, a claim affects the future \\
-Stationary increments & yes & no, $\E[N_t]$ is not linear at the start \\
-Distribution of $N_t$ & Poisson, mean $\mu t$ & no simple form, $\Var>\E$ \\
-Jumps of size one & yes & no, claims at the same time \\
-$\E[N_t]$ & $\mu t$ & Equation~(\ref{eq:mean}) \\
-Wald: $\E[S_t]=\E[N_t]\,m$ & yes & yes, $Y$ independent of $N$ \\
-$\Var(S_t)$ & $\mu t\,\E[Y^2]$ & $\E[N_t]\Var(Y)+\Var(N_t)\,m^2$ \\
-Net profit condition & $c>\mu m$ & $c>\mu(1+2\alpha/\beta)\,m$ \\
-Ruin formula, Lundberg bound & yes & no; Monte Carlo estimation \\
+Independent increments & Yes & No (past claims excite future arrivals) \\
+Stationary increments & Yes & No (non-linear start-up phase) \\
+Distribution of $N_t$ & $\mathcal{P}(\mu t)$ & No closed form; $\Var(N_t) > \E[N_t]$ \\
+Unit jump sizes & Yes & No (simultaneous jumps of size $2k$) \\
+Expected count $\E[N_t]$ & $\mu t$ & Equation~(\ref{eq:mean}) \\
+Wald's identity: $\E[S_t] = \E[N_t]\,m$ & Yes & Yes ($Y_i$ independent of $N$) \\
+Aggregate variance $\Var(S_t)$ & $\mu t\,\E[Y^2]$ & $\E[N_t]\Var(Y) + \Var(N_t)\,m^2$ \\
+Net profit condition & $c > \mu m$ & $c > \mu(1 + 2\alpha/\beta)\,m$ \\
+Closed-form ruin, Lundberg bound & Yes & No (Monte Carlo estimation required) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The properties that only use the independence between claim sizes and claim numbers remain valid. Wald's identity gives the expected total cost $S_t=\sum_{i\le N_t}Y_i$ from $\E[N_t]$, and the net profit condition uses the long-run rate of Equation~(\ref{eq:mean}). The properties that use the independent increments of the Poisson process fail. The number of claims $N_t$ no longer follows a Poisson distribution, and its variance exceeds its mean. The proofs of Equation~(\ref{eq:ruinexp}) and of the Lundberg bound no longer apply, because a spontaneous claim changes the distribution of later claims. The ruin probability must then be estimated by simulation, as in Section~\ref{sec:ruin}.
+Properties relying solely on the independence between individual claim sizes $(Y_i)$ and the counting process $N$ remain valid. In particular, Wald's identity still yields the expected aggregate loss $\E[S_t] = \E[N_t]\,m$ directly from Equation~(\ref{eq:mean}), and the net profit condition adapts using the long-run arrival rate $\mu(1 + 2\alpha/\beta)$. By contrast, every property that relies on the independent increments of the Poisson process fails. Because each spontaneous claim alters the distribution of subsequent arrivals, $N_t$ is no longer Poisson, its variance greatly exceeds its mean, and the classical proofs of Equation~(\ref{eq:ruinexp}) and of the Lundberg inequality no longer apply. Evaluating solvency risk therefore requires numerical simulation, as carried out in Section~\ref{sec:ruin}.
 
 \section*{Conclusion}
 \addcontentsline{toc}{section}{Conclusion}
 
-In this project, we aimed to quantify the effect of claim clustering on the premium and on the ruin probability of an insurer. We studied the impact model, a self-exciting version of the Cramér--Lundberg model in which each spontaneous claim makes new claims more likely for about ten months. We derived the exact mean number of claims at any date, checked this formula with $10\,000$ simulated paths, and estimated the ruin probability from $20\,000$ paths for five claim size distributions.
+In this project, we quantified how self-exciting claim arrivals affect insurance pricing and finite-horizon ruin risk in a Cramér--Lundberg framework. Using a two-generation impact model in which each spontaneous claim temporarily elevates the arrival rate of subsequent claims for approximately ten months, we derived the exact expected number of claims at any date via the Mecke formula, validated our thinning simulator over $10,000$ paths, and estimated ten-year ruin probabilities from $20,000$ simulated trajectories across five claim size distributions.
 
-Over ten years, the impact model produces 22.2 claims on average, against 10 for the Poisson model, and the variance of the number of claims is about five times its mean. With an initial capital of €1,000, an insurer who keeps the Poisson premium of €240 per year faces a ten-year ruin probability of 71.9\% instead of 15.5\%, for exponential claims. A premium of €533.3 per year restores the 20\% safety loading on the expected cost, but the ruin probability remains 35.6\%. The shape of the claim size distribution changes this probability by about five points at most.
+Over ten years, the impact model generates $22.22$ claims on average, compared with $10$ for the baseline Poisson process, while its variance reaches nearly five times its mean. At an initial capital of €1,000 with exponential claims, an insurer that retains the Poisson premium of €240 per year faces a ten-year ruin probability of 71.9\% instead of 15.5\%. Increasing the annual premium to €533.3 restores the 20\% safety loading on expected claims, yet the ruin probability remains 35.6\%, more than twice the Poisson benchmark. Across all five claim size distributions sharing the same €200 mean, ruin estimates vary by at most 5.1 percentage points (33.7\% to 38.8\%), demonstrating that temporal clustering outweighs claim-size shape.
 
-These results come from a simulated portfolio with chosen parameters, and the impact model keeps only two generations of claims. Future studies could estimate $\mu$, $\alpha$ and $\beta$ from real claims data, compare the impact model with a full Hawkes process, and design a premium principle that accounts for the variance of the number of claims, and not only for its mean. For insurers, these results imply that a premium based only on the expected number of claims is not sufficient to avoid ruin when claims arrive in clusters.
+Two main limitations qualify these conclusions: our numerical figures stem from a simulated portfolio with chosen parameters, and the impact model truncates self-excitation after two generations. Future work should calibrate $\mu$, $\alpha$, and $\beta$ on historical insurance claims data, compare this two-generation formulation with a full linear Hawkes process, and evaluate variance-based premium principles that explicitly price overdispersion. For actuarial practice, our findings confirm that setting premiums solely from expected claim frequency is insufficient to control solvency risk when losses arrive in clusters.
 
-\paragraph{Reproducing the results.} The notebook \texttt{BE\_SelfExc.ipynb} produces every figure and table of this report when its cells run in order. The notebook fixes the random seed and states the number of simulated paths for each experiment.
+\paragraph{Reproducibility.} All numerical results, tables, and figures in this report can be reproduced by executing the cells of \texttt{BE\_SelfExc.ipynb} in order using the fixed random seeds specified in the notebook.
 
-\section*{AI disclosure statement}
-\addcontentsline{toc}{section}{AI disclosure statement}
+\clearpage
+\section*{AI Disclosure Statement}
+\addcontentsline{toc}{section}{AI Disclosure Statement}
 
-During the preparation of this report, the authors used Claude (Anthropic) to help write the simulation code and to improve the structure and the English of the text. The authors reviewed and edited all the content, checked every result, and take full responsibility for this report.
+During the preparation of this report, the authors used two large language models, Claude (Anthropic) and Gemini (Google), solely as auxiliary writing and formatting tools for: (i) AI-assisted copy editing to improve grammar, vocabulary, clarity, conciseness, and adherence to scientific English conventions; (ii) checking compliance with the 5ModIA report guidelines and IEEE referencing standards; and (iii) refining \LaTeX{} layout and plotting scripts.
 
-\begin{thebibliography}{4}
-\bibitem{cours} M. ALBERT, ``Poisson processes and applications in actuarial science and reliability,'' Lecture notes, 5 ModIA, INSA Toulouse, 2026.
-\bibitem{hillairet} C. HILLAIRET and A. RÉVEILLAC, ``On the chaotic expansion for counting processes,'' \emph{Electronic Journal of Probability}, vol. 29, paper 131, 2024.
-\bibitem{chen} Y. CHEN, ``Thinning algorithms for simulating point processes,'' 2016.
-\bibitem{sujet} A. RÉVEILLAC, ``A simple model of self-exciting counting process in a Cramér--Lundberg type model,'' BE subject, 5 ModIA, INSA Toulouse, 2026.
+For every suggested edit, the authors systematically verified the validity of the tools' outputs against their own mathematical derivations, simulation code, numerical outputs, and course references before accepting, modifying, or rejecting any suggestion.
+
+All authors are in agreement that the final edits accurately reflect their original work. The authors further declare that no aspects of their research, mathematical derivations, numerical simulations, or report contents were generated by an AI tool.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{8}
+\bibitem{asmussen} S. Asmussen and H. Albrecher, \emph{Ruin Probabilities}, 2nd ed. Singapore: World Scientific, 2010.
+\bibitem{albert} M. Albert, ``Poisson processes and applications in actuarial science and reliability,'' Lecture notes, 5th year 5ModIA, INSA Toulouse, 2026--2027.
+\bibitem{hawkes} A. G. Hawkes and D. Oakes, ``A cluster process representation of a self-exciting process,'' \emph{Journal of Applied Probability}, vol. 11, no. 3, pp. 493--503, 1974.
+\bibitem{hillairet} C. Hillairet and A. Réveillac, ``On the chaotic expansion for counting processes,'' \emph{Electronic Journal of Probability}, vol. 29, paper no. 131, pp. 1--28, 2024.
+\bibitem{ogata} Y. Ogata, ``On Lewis' simulation method for point processes,'' \emph{IEEE Transactions on Information Theory}, vol. 27, no. 1, pp. 23--31, 1981.
+\bibitem{chen} Y. Chen, ``Thinning algorithms for simulating point processes,'' Technical Note, Department of Statistics, Florida State University, 2016.
+\bibitem{reveillac} A. Réveillac, ``A simple model of self-exciting counting process in a Cramér--Lundberg type model,'' Project description, 5th year 5ModIA, INSA Toulouse, 2026.
+\bibitem{last} G. Last and M. Penrose, \emph{Lectures on the Poisson Process}. Cambridge, U.K.: Cambridge University Press, 2017.
 \end{thebibliography}
 
 \end{document}

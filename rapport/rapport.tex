@@ -10,6 +10,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{caption}
+\usepackage{float}
 \usepackage{fancyhdr}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
@@ -63,8 +64,7 @@ Rebecca Coles
 
 \vfill
 ENSEEIHT -- INSA Toulouse, Department of Mathematical Engineering (GMM)\\[0.5em]
-Academic year 2026--2027\\[0.3em]
-11 December 2026
+Academic year 2026--2027
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -74,19 +74,19 @@ Academic year 2026--2027\\[0.3em]
 
 \section{Introduction}\label{sec:intro}
 
-An insurance company receives a fixed premium from its policyholders and compensates them for the losses covered by their contracts. The capital available to the insurer at a given time is called its surplus. When the surplus becomes negative, the insurer is no longer able to meet its obligations and faces bankruptcy. Risk theory refers to this event as ruin \cite{cours}; this report uses the term bankruptcy throughout. The Cramér--Lundberg equation expresses the surplus as the initial capital, increased by the premiums received and reduced by the claims paid \cite{cours}. In its standard form, claims arrive according to a Poisson process; we refer to this setting as the Poisson model. In the Poisson model, the occurrence of a claim has no influence on the probability of subsequent claims. However, empirical observations show that claims frequently arrive in clusters. A storm damages hundreds of houses within a few days, an earthquake is followed by aftershocks, and a first dental treatment often leads to follow-up treatments.
+An insurance company receives a fixed premium from its policyholders and compensates them for the losses covered by their contracts. The capital available to the insurer at a given time is called its surplus. When the surplus becomes negative, the insurer is no longer able to meet its obligations and faces bankruptcy. Risk theory refers to this event as ruin; this report uses the term bankruptcy throughout. The Cramér--Lundberg equation expresses the surplus as the initial capital, increased by the premiums received and reduced by the claims paid. In its standard form, claims arrive according to a Poisson process; we refer to this setting as the Poisson model. In the Poisson model, the occurrence of a claim has no influence on the probability of subsequent claims. In practice, however, claims frequently arrive in clusters, that is, in groups of several claims that occur within a short period of time. A storm damages hundreds of houses within a few days, an earthquake is followed by aftershocks, and a first dental treatment often leads to follow-up treatments.
 
-Self-exciting point processes account for such clusters, since each event temporarily increases the probability of subsequent events. Recently, Hillairet and Réveillac \cite{hillairet} constructed such a process generation by generation from a Poisson random measure. They proved that its expectation equals the expectation of a linear Hawkes process, a well-known self-exciting process, and that several events can occur at exactly the same time. Thinning algorithms \cite{chen} have become the standard method for simulating these processes.
+Self-exciting point processes are designed to represent such clusters: in these processes, each event temporarily increases the probability that further events occur. Recently, Hillairet and Réveillac \cite{hillairet} constructed such a process generation by generation from a Poisson random measure. They proved that the expected number of events of this process equals that of a linear Hawkes process, a well-known self-exciting process, and that, unlike in a Hawkes process, several events can occur at exactly the same time. Thinning algorithms \cite{chen} have become the standard method for simulating these processes.
 
-For the Poisson model, classical results provide an exact expression of the probability of bankruptcy for exponential claim sizes, together with the Lundberg bound for more general claim sizes \cite{cours}. These results rely on the independent increments of the Poisson process and therefore no longer hold when a claim increases the probability of subsequent claims. Réveillac \cite{sujet} proposed an alternative model, referred to as the impact model, which retains the same surplus equation but allows each claim to trigger further claims over two generations. For the impact model, the effect of clusters on the premium and on the probability of bankruptcy has not been quantified.
+For the Poisson model, known results provide an exact expression of the probability of bankruptcy for exponential claim sizes, together with the Lundberg bound for more general claim sizes. These results rely on the independent increments of the Poisson process and therefore no longer hold when a claim increases the probability of subsequent claims. Réveillac \cite{sujet} proposed an alternative model, referred to as the impact model, which retains the same surplus equation but in which each spontaneous claim can trigger further claims, called induced claims, while induced claims cannot trigger any further claim. For the impact model, the effect of clusters on the premium and on the probability of bankruptcy has not been quantified.
 
-This project compares the Poisson model and the impact model from the perspective of the insurer. We aim to quantify the increase in the probability of bankruptcy caused by clusters of claims, and the premium that the insurer requires to avoid bankruptcy. In the impact model, each spontaneous claim temporarily increases the probability of further claims, with a strength $\alpha$, and this effect fades at a rate $\beta$. Our approach has four steps. First, we build a simulator of the impact model by thinning and check it against the exact mean number of claims at any date. Second, we analyse how the strength and the duration of the impact affect the distribution of claims over time. Third, we test five claim size distributions with the same mean of €200, from discrete dental tariffs to a heavy-tailed Pareto distribution. Finally, we simulate up to $20\,000$ ten-year paths of the surplus to estimate the probability of bankruptcy in both models. The central question is whether a premium derived from the mean number of claims protects the insurer against bankruptcy when claims arrive in clusters.
+This project compares the Poisson model and the impact model from the perspective of the insurer. The Poisson model is the reference model of risk theory, on which premiums and exact results on bankruptcy are based, but it excludes clusters of claims. The impact model uses the same surplus equation and adds a single mechanism, the triggering of induced claims. Comparing the two models under the same claim sizes and the same premium principle therefore isolates the effect of clusters: any difference between the two models results only from the way claims arrive. We aim to quantify the increase in the probability of bankruptcy caused by clusters of claims, and the premium that the insurer requires to avoid bankruptcy. In the impact model, the parameter $\alpha$ measures the strength of the triggering effect and $\beta$ the rate at which this effect fades. Our approach has four steps. First, we build a simulator of the impact model based on thinning and validate this simulator against the exact mean number of claims at any date. Second, we analyse how the strength and the duration of the impact affect the distribution of claims over time. Third, we test five claim size distributions with the same mean of €200. Finally, we simulate up to $20\,000$ ten-year paths of the surplus to estimate the probability of bankruptcy in both models. The central question is whether a premium derived from the mean number of claims protects the insurer against bankruptcy when claims arrive in clusters.
 
-This report is organised as follows. Section~\ref{sec:model} presents the surplus equation and the two models. Section~\ref{sec:mean} derives the mean number of claims in the impact model and checks this result by simulation. Section~\ref{sec:param} varies each parameter to show how the impact model differs from the Poisson model. Section~\ref{sec:ruin} introduces the claim size distributions and estimates the probability of bankruptcy in both models. Section~\ref{sec:props} summarises which properties of the Poisson model remain valid in the impact model.
+This report is organised as follows. Section~\ref{sec:model} presents the surplus equation and the two models. Section~\ref{sec:mean} derives the mean number of claims in the impact model and checks this result by simulation. Section~\ref{sec:param} studies the role of each parameter. Section~\ref{sec:ruin} introduces the claim size distributions and estimates the probability of bankruptcy in both models. Section~\ref{sec:props} summarises which properties of the Poisson model remain valid in the impact model.
 
 \section{The Poisson model and the impact model}\label{sec:model}
 
-This section presents the two models compared in this report. Both models rely on the same surplus equation and differ only in the mechanism that generates claims. Section~\ref{sec:cl} presents the surplus equation and the Poisson model, Section~\ref{sec:construction} describes how the impact model generates claims, and Section~\ref{sec:values} explains the role of its parameters and the values used in the rest of the report.
+This section presents the two models. Both models rely on the same surplus equation and differ only in the mechanism that generates claims, which is the reason why their comparison measures the effect of clusters. Section~\ref{sec:cl} presents the surplus equation and the Poisson model, Section~\ref{sec:construction} describes how the impact model generates claims, and Section~\ref{sec:values} explains the role of its parameters and the values used in the rest of the report.
 
 \subsection{The surplus equation and the Poisson model}\label{sec:cl}
 
@@ -94,47 +94,47 @@ This subsection introduces the surplus equation shared by both models and recall
 \begin{equation}\label{eq:surplus}
 R_t = u + ct - \sum_{i=1}^{N_t} Y_i, \qquad t\ge0,
 \end{equation}
-where $u$ is the initial capital, $c$ the premium per year, $N_t$ the number of claims up to time $t$ and $(Y_i)$ the claim sizes. The claim sizes are independent, with the same distribution of mean $m$, and independent of $N$. Bankruptcy occurs at the time $\tau=\inf\{t\ge0 : R_t<0\}$, and we write $\psi(u,T)=\mathbb P(\tau\le T)$ for the probability of bankruptcy before the horizon $T$.
+where $u$ is the initial capital, $c$ the premium received per year, $N_t$ the number of claims up to time $t$ and $Y_i$ the amount paid for the $i$-th claim, called its claim size. The claim sizes are independent and identically distributed with mean $m$, and independent of the number of claims $N$. The time of bankruptcy is $\tau=\inf\{t\ge0 : R_t<0\}$, the first time at which the surplus becomes negative, and we write $\psi(u,T)=\mathbb P(\tau\le T)$ for the probability of bankruptcy before the horizon $T$.
 
-In the Poisson model, $N$ is a Poisson process with rate $\lambda$: claims arrive one at a time, and the numbers of claims in disjoint time intervals are independent. For the Poisson model, the course \cite{cours} gives $\E[N_t]=\Var(N_t)=\lambda t$, and the expected total cost of the claims is $\E[N_t]\,m=\lambda t\,m$ (Wald's identity). The insurer avoids bankruptcy in the long run only if $c>\lambda m$, which is the net profit condition. The premium is therefore written $c=(1+\eta)\lambda m$, where $\eta>0$ is a safety loading. For exponential claim sizes, the probability of bankruptcy over an infinite horizon has the exact expression
+In the Poisson model, $N$ is a Poisson process with rate $\lambda$: claims arrive one at a time, and the numbers of claims in disjoint time intervals are independent. For the Poisson model, standard results of risk theory state that $\E[N_t]=\Var(N_t)=\lambda t$, and that the expected total cost of the claims up to time $t$ is $\E[N_t]\,m=\lambda t\,m$ (Wald's identity). Bankruptcy becomes certain in the long run unless the premium per year exceeds the expected cost of the claims per year, that is, unless $c>\lambda m$; this requirement is called the net profit condition. The premium is therefore written $c=(1+\eta)\lambda m$, where $\eta>0$ is a safety loading. For exponential claim sizes, the probability of bankruptcy over an infinite horizon has the exact expression
 \begin{equation}\label{eq:ruinexp}
 \psi(u)=\frac{1}{1+\eta}\exp\!\Big(-\frac{\eta u}{(1+\eta)m}\Big),
 \end{equation}
-and, for more general claim sizes, the Lundberg bound $\psi(u)\le e^{-Ru}$ holds, where $R$ is the positive solution of $\lambda(\E[e^{RY}]-1)=cR$ \cite{cours}. The impact model retains Equation~(\ref{eq:surplus}) and modifies only the counting process $N$.
+and, for more general claim sizes, the Lundberg bound $\psi(u)\le e^{-Ru}$ holds, where the adjustment coefficient $R$ is the positive solution of $\lambda(\E[e^{RY}]-1)=cR$. The impact model retains Equation~(\ref{eq:surplus}) and modifies only the counting process $N$.
 
 \subsection{Construction of the impact model}\label{sec:construction}
 
-This subsection describes how the impact model generates claims, first by drawing random points in a rectangle and then by selecting some of these points as claims. The impact model is built from a Poisson random measure, which is a random set of points in the plane. In a region of area $A$, the number of points follows a Poisson distribution with mean $A$, and the numbers of points in disjoint regions are independent. Following \cite{sujet}, we draw such points on the rectangle $[0,T]\times[0,M]$, where the horizontal axis is time and the vertical axis is a height $\theta$. Numerically, we draw a number of points $n$ from a Poisson distribution with mean $MT$, and then $n$ points uniformly in the rectangle.
+This subsection describes how the impact model generates claims from random points. The impact model is built from a Poisson random measure, which is a random set of points in the plane. In a region of area $A$, the number of points follows a Poisson distribution with mean $A$, and the numbers of points in disjoint regions are independent. Following \cite{sujet}, we draw such points on the rectangle $[0,T]\times[0,M]$, where the horizontal axis represents time and the vertical axis represents an auxiliary variable $\theta$, called the height, which only serves to select the claims. Numerically, we draw a number of points $n$ from a Poisson distribution with mean $MT$, and then $n$ points uniformly in the rectangle.
 
-Claims are then selected by thinning \cite{chen}, a procedure that retains a point only if its height lies below a prescribed curve and discards all other points. A point below the level $\mu$ is a \emph{spontaneous claim}. We write $N^{(1)}_t$ for the number of spontaneous claims up to time $t$. Since the region $[0,t]\times[0,\mu]$ has area $\mu t$, the spontaneous claims follow a Poisson process with rate $\mu$. Each spontaneous claim at time $t_{i_1}$ then opens an \emph{impact zone} just above $\mu$. The height of this impact zone at time $t$ is
+Claims are then selected by thinning \cite{chen}, a procedure that retains a point only if its height lies below a prescribed curve and discards all other points. A point below the level $\mu$ is a \emph{spontaneous claim}. We write $N^{(1)}_t$ for the number of spontaneous claims up to time $t$. Since the region $[0,t]\times[0,\mu]$ has area $\mu t$, the number of spontaneous claims up to time $t$ follows a Poisson distribution with mean $\mu t$, and the spontaneous claims form a Poisson process with rate $\mu$. Each spontaneous claim at time $t_{i_1}$ then opens an \emph{impact zone} just above $\mu$. The height of this impact zone at time $t$ is
 \begin{equation}\label{eq:kernel}
 \Phi(t-t_{i_1})=\alpha e^{-\beta (t-t_{i_1})}, \qquad t\ge t_{i_1}.
 \end{equation}
-A point that falls inside an impact zone is an \emph{induced claim}. As in \cite{sujet}, each induced claim is counted twice, so the number of induced claims and the total number of claims are
+A point that falls inside an impact zone is an \emph{induced claim}. As specified in \cite{sujet}, each induced claim is counted twice; this factor 2 belongs to the definition of the impact model. Consequently, the number of induced claims and the total number of claims are
 \begin{equation}\label{eq:N}
 N^{(2)}_t = 2\sum_{i_1}\ \sum_{i_2:\,t_{i_2}>t_{i_1}}\ind_{\theta_{i_1}\le\mu}\,\ind_{\mu<\theta_{i_2}\le\mu+\Phi(t_{i_2}-t_{i_1})}\,\ind_{t_{i_2}\le t},
 \qquad N_t=N^{(1)}_t+N^{(2)}_t .
 \end{equation}
-Since the impact zones lie above $\mu$, a point cannot be both a spontaneous claim and an induced claim, and induced claims do not open new impact zones. A point inside $k$ impact zones is counted once for each zone, so $N$ jumps by $2k$. A jump of size $k$ is interpreted as $k$ simultaneous claims, each with an independent claim size. In a simulated sample of the impact model, induced claims occur shortly after the spontaneous claims that generate them (Figure~\ref{fig:construction}).
+Since the impact zones lie above $\mu$, a point cannot be both a spontaneous claim and an induced claim, and induced claims do not open new impact zones. When the impact zones of several spontaneous claims overlap, a point located inside $k$ impact zones is counted once for each zone, so the total number of claims $N$ increases by $2k$ at that time. A jump of size $k$ is interpreted as $k$ simultaneous claims, each with an independent claim size. In a simulated sample of the impact model, induced claims occur shortly after the spontaneous claims that generate them (Figure~\ref{fig:construction}).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig01.pdf}
-\caption{One simulated sample of the impact model. Left: spontaneous claims (blue), impact zones (orange areas) and induced claims (orange points); grey points are discarded. Right: number of spontaneous claims $N^{(1)}$, induced claims $N^{(2)}$ and all claims $N$ over time.}
+\includegraphics[width=0.8\textwidth]{figures/fig01.pdf}
+\caption{One simulated sample of the impact model. Left: spontaneous claims (blue), impact zones (orange areas) and induced claims (orange points); grey points are discarded and do not represent claims. Right: number of spontaneous claims $N^{(1)}$, induced claims $N^{(2)}$ and all claims $N$ over time.}
 \label{fig:construction}
 \end{figure}
 
 \subsection{Meaning of the parameters and chosen values}\label{sec:values}
 
-The behaviour of the impact model depends on three parameters, whose meaning must be clear before numerical values are assigned to them. Each of the three parameters of the impact model governs a distinct aspect of the claim arrivals. The rate $\mu$ is the number of spontaneous claims per year, as the rate $\lambda$ of the Poisson model. The strength $\alpha$ is the height of an impact zone right after a spontaneous claim, and measures how much this claim increases the probability of new claims. The decay rate $\beta$ determines how fast this effect fades out, so that $1/\beta$ is its typical duration. The area of one impact zone, $\alpha/\beta$, is the mean number of points that the impact zone contains. The impact model requires $0<\alpha<\beta$, and the impact zones fit in the rectangle when $M\ge\mu+\alpha$ \cite{sujet}.
+This subsection explains the meaning of the three parameters of the impact model before assigning numerical values to them. The rate $\mu$ is the mean number of spontaneous claims per year and plays the same role as the rate $\lambda$ of the Poisson model. The strength $\alpha$ is the height of an impact zone right after a spontaneous claim, and measures how much this claim increases the probability of new claims. The decay rate $\beta$ determines how fast this increase fades out, so that $1/\beta$ is the typical duration of the effect of a spontaneous claim. Integrating Equation~(\ref{eq:kernel}) over time shows that the area of one impact zone equals $\alpha/\beta$; this area is the mean number of points that fall inside the impact zone. The impact model requires $0<\alpha<\beta$ \cite{sujet}, which ensures that each impact zone contains fewer than one point on average. Moreover, the impact zones fit inside the rectangle only if $M\ge\mu+\alpha$, since the height of an impact zone never exceeds $\alpha$.
 
-We set $\mu=1$ claim per year, so that time is measured in mean delays between spontaneous claims. With $\alpha=0.8$ and $\beta=1.2$, the condition $\alpha<\beta$ holds, the effect of a claim lasts about $1/\beta\approx10$ months, which is comparable to follow-up dental care after an initial treatment, and each spontaneous claim adds $2\alpha/\beta\approx1.3$ induced claims on average. We set $M=\mu+\alpha=1.8$, the smallest height that contains every impact zone, and a horizon $T=10$ years, much longer than $1/\beta$. Using these values, Section~\ref{sec:mean} derives the mean number of claims produced by the impact model.
+We set $\mu=1$ claim per year, so that time is measured in mean delays between spontaneous claims. With $\alpha=0.8$ and $\beta=1.2$, the condition $\alpha<\beta$ holds, the effect of a spontaneous claim lasts about $1/\beta\approx10$ months, which is comparable to follow-up dental care after an initial treatment, and each spontaneous claim adds $2\alpha/\beta\approx1.3$ induced claims on average. We set $M=\mu+\alpha=1.8$, the smallest height that contains every impact zone, and a horizon $T=10$ years, much longer than $1/\beta$. Section~\ref{sec:mean} uses these values to derive the mean number of claims.
 
 \section{Mean number of claims at any date}\label{sec:mean}
 
 Since the premium depends on the mean number of claims, the first step consists in computing this mean exactly for the impact model. This section derives a formula for $\E[N_t]$ and compares this formula with simulations.
 
-For spontaneous claims, $\E[N^{(1)}_t]=\mu t$, since the spontaneous claims follow a Poisson process. For induced claims, Equation~(\ref{eq:N}) contains a double sum over pairs of distinct points. The Mecke formula for Poisson random measures \cite{hillairet} replaces the expectation of such a sum by a double integral over the rectangle\footnote{The subject \cite{sujet} writes the integral in $t_2$ over $[0,t_1]$. Since the height of the impact zone is zero for $t_2<t_1$, the variable $t_1$ must be integrated over $[0,t_2]$.}:
+For spontaneous claims, $\E[N^{(1)}_t]=\mu t$, since the spontaneous claims follow a Poisson process. For induced claims, Equation~(\ref{eq:N}) contains a double sum over pairs of distinct points. The Mecke formula for Poisson random measures \cite{hillairet} expresses the expectation of a sum over pairs of distinct points as a double integral over the rectangle\footnote{The project description \cite{sujet} writes the integral in $t_2$ over $[0,t_1]$. Since the height of the impact zone is zero for $t_2<t_1$, the variable $t_1$ must be integrated over $[0,t_2]$.}:
 \begin{equation}\label{eq:mecke}
 \E[N^{(2)}_t]=2\int_0^t\!\!\int_0^{t_2}\!\!\int_0^M\!\!\int_0^M \ind_{\theta_1\le\mu}\,\ind_{\mu<\theta_2\le\mu+\Phi(t_2-t_1)}\,d\theta_2\,d\theta_1\,dt_1\,dt_2 .
 \end{equation}
@@ -149,7 +149,7 @@ and, for every $t\ge0$,
 \qquad
 \frac{\E[N_t]}{t}\xrightarrow[t\to\infty]{}\mu\Big(1+\frac{2\alpha}{\beta}\Big).
 \end{equation}
-Initially, no impact zone is open, so claims arrive at the rate $\mu$ of the Poisson model. After a transient period of order $1/\beta$, the rate increases to $\mu(1+2\alpha/\beta)\approx2.3$ claims per year.
+In Equation~(\ref{eq:mean}), the first term, $\mu t$, counts the spontaneous claims, and the second term counts the induced claims. A spontaneous claim needs time to generate its induced claims, so the induced claims of recent spontaneous claims are not yet complete at time $t$; this explains the correction $(1-e^{-\beta t})/\beta$. At $t=0$, no impact zone is open, so claims initially arrive at the rate $\mu$ of the Poisson model. After a transient period of order $1/\beta$, the mean number of claims per year increases to $\mu(1+2\alpha/\beta)\approx2.3$.
 
 \begin{figure}[htbp]
 \centering
@@ -158,13 +158,13 @@ Initially, no impact zone is open, so claims arrive at the rate $\mu$ of the Poi
 \label{fig:esperance}
 \end{figure}
 
-To validate the simulator, we compare Equation~(\ref{eq:mean}) with the mean of $10\,000$ simulated paths of the impact model. The formula lies inside the 95\% confidence band at 95\% of the dates (Figure~\ref{fig:esperance}). At ten years, the simulation yields $22.25\pm0.21$ claims for an exact value of $22.22$, against 10 claims in the Poisson model. However, the mean number of claims does not describe how the claims are distributed over time. Section~\ref{sec:param} examines this distribution through the role of each parameter.
+To validate the simulator, we compare Equation~(\ref{eq:mean}) with the mean of $10\,000$ simulated paths of the impact model. The formula lies inside the 95\% confidence band at 95\% of the dates (Figure~\ref{fig:esperance}). At ten years, the simulation yields $22.25\pm0.21$ claims for an exact value of $22.22$, against 10 claims in the Poisson model. However, the mean number of claims does not indicate whether the claims are spread regularly over time or grouped in clusters. Section~\ref{sec:param} examines this distribution through the role of each parameter.
 
 \section{Role of the parameters}\label{sec:param}
 
-Two insurers with the same mean number of claims may face substantially different probabilities of bankruptcy when the claims of one of them arrive in clusters. This section quantifies clusters by means of two indicators. The first indicator is the ratio $\Var(N_T)/\E[N_T]$, which equals 1 in the Poisson model and exceeds 1 when claims arrive in clusters. The second indicator, $P(\text{multi})$, is the probability that at least one point falls inside several impact zones, and therefore creates several claims at the same time.
+Two insurers with the same mean number of claims may face substantially different probabilities of bankruptcy when the claims of one of them arrive in clusters. This section quantifies clusters by means of two indicators. The first indicator is the ratio $\Var(N_T)/\E[N_T]$, which equals 1 in the Poisson model and exceeds 1 when claims arrive in clusters. The second indicator, $P(\text{multi})$, is the probability that, over the ten years, at least one point falls inside several impact zones and therefore creates several simultaneous claims; this probability equals 0 in the Poisson model.
 
-We vary one parameter at a time, the other parameters keeping the values of Section~\ref{sec:values}. Table~\ref{tab:params} gives the mean from Equation~(\ref{eq:mean}), together with the variance and $P(\text{multi})$ estimated from $2\,000$ simulated paths of the impact model for each row.
+We vary one parameter at a time, while the other two parameters keep the reference values of Section~\ref{sec:values}. Table~\ref{tab:params} gives the mean from Equation~(\ref{eq:mean}), together with the variance and $P(\text{multi})$ estimated from $2\,000$ simulated paths of the impact model for each row.
 
 \begin{table}[htbp]
 \centering
@@ -188,16 +188,16 @@ $\mu$ & $\alpha$ & $\beta$ & $\E[N_T]$ & $\Var(N_T)$ & $\Var/\E$ & $P(\text{mult
 \end{tabular}
 \end{table}
 
-The mean is proportional to $\mu$, and a larger $\mu$ also increases the ratio $\Var/\E$ from 3.9 to 6.3, because more spontaneous claims create more overlapping impact zones (Table~\ref{tab:params}). A larger $\alpha$ or a smaller $\beta$ generates additional induced claims immediately after spontaneous claims: the mean increases by up to 16\%, and the variance increases by up to 43\%, up to six times the mean. For a large $\beta$, the impact vanishes rapidly and the paths of the impact model become comparable to those of the Poisson model (Figure~\ref{fig:paths}).
+The mean is proportional to $\mu$, and a larger $\mu$ also increases the ratio $\Var/\E$ from 3.9 to 6.3, because more spontaneous claims create more overlapping impact zones (Table~\ref{tab:params}). A larger $\alpha$ or a smaller $\beta$ generates additional induced claims immediately after spontaneous claims: compared with the reference values, the mean increases by up to 16\% and the variance by up to 43\%, so that the variance reaches six times the mean. The variance exceeds the mean because the number of induced claims depends on the number of spontaneous claims: a ten-year period with more spontaneous claims than average also contains more induced claims, and a period with fewer spontaneous claims also contains fewer induced claims, so the two sources of variation add up instead of compensating each other. In Figure~\ref{fig:paths}, the path of the Poisson model increases by steps of one claim, regularly spread over time, whereas the path of the impact model increases by steps of two claims or more, concentrated in the months that follow each spontaneous claim. For a large $\beta$, the impact vanishes rapidly and the paths of the impact model become comparable to those of the Poisson model.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig04.pdf}
+\includegraphics[width=0.74\textwidth]{figures/fig04.pdf}
 \caption{Number of claims on one simulated path for the Poisson model (left), the impact model with $\alpha=0.8$ and $\beta=1.2$ (middle), and the impact model with a fast decay, $\beta=4$ (right). Red bars show the size of each jump.}
 \label{fig:paths}
 \end{figure}
 
-Compared with the Poisson model, the impact model therefore exhibits three features: a higher mean number of claims, claims that arrive in clusters, and simultaneous claims. Section~\ref{sec:ruin} quantifies the financial consequences of these features for the insurer.
+Compared with the Poisson model, the impact model therefore exhibits three features: a higher mean number of claims, claims that arrive in clusters, and simultaneous claims. Section~\ref{sec:ruin} quantifies the cost of these features for the insurer.
 
 \section{Premium and probability of bankruptcy}\label{sec:ruin}
 
@@ -207,8 +207,8 @@ The probability of bankruptcy depends on the number of claims, studied in Sectio
 
 The surplus equation requires a distribution for the amount paid for each claim, which this subsection specifies. A claim size distribution describes the amount $Y_i$ paid for each claim in Equation~(\ref{eq:surplus}). Two distributions with the same mean may differ considerably in their tails: a heavy-tailed distribution generates rare but very large claims. We use one discrete and four continuous distributions, all with mean $m=€200$, so that they lead to the same premium and only their shape changes:
 \begin{itemize}[nosep]
-\item a dental tariff paying €50 for a filling (55\%), €150 for a root canal (25\%), €500 for a crown (15\%) and €1,200 for a bridge (5\%), with illustrative tariffs;
-\item the exponential distribution \cite{cours};
+\item a dental tariff paying €50 for a filling (55\%), €150 for a root canal (25\%), €500 for a crown (15\%) and €1,200 for a bridge (5\%);
+\item the exponential distribution;
 \item a gamma distribution $\Gamma(2,100)$, less dispersed;
 \item a log-normal distribution $\mathcal{LN}(\ln200-\frac12,1)$;
 \item a Pareto distribution with index $2.2$, whose tail is heavy but whose variance is finite.
@@ -217,22 +217,29 @@ Their standard deviations are €277, €200, €141, €262 and €302, respect
 
 \subsection{Estimation method}\label{sec:method}
 
-This subsection explains how the probability of bankruptcy is estimated and how the premium of each model is calculated. Since no exact formula is available for the impact model, we estimate the probability of bankruptcy by Monte Carlo simulation, that is, as the proportion of independent simulated surplus paths that lead to bankruptcy. Between two claims, the surplus increases, so bankruptcy can only occur immediately after a claim. If $t_j$ is the time of the $j$-th jump of $N$ and $L_j$ the total amount paid at that time, then
+This subsection explains how the probability of bankruptcy is estimated and how the premium of each model is calculated. Since no exact formula is available for the impact model, we estimate the probability of bankruptcy by Monte Carlo simulation, that is, as the proportion of independent simulated surplus paths that lead to bankruptcy. Between two claims, the surplus increases, so bankruptcy can only occur immediately after a claim. If $t_j$ is the time of the $j$-th jump of $N$ and $L_j$ the total amount paid up to time $t_j$, then
 \begin{equation}\label{eq:ruin}
 \psi(u,T)=\mathbb P\Big(\min_j\big(c\,t_j-L_j\big)<-u\Big).
 \end{equation}
-Equation~(\ref{eq:ruin}) shows that a single set of paths gives $\psi(u,T)$ for every initial capital $u$.
+Since $u$ appears in Equation~(\ref{eq:ruin}) only as a threshold, the same simulated paths provide $\psi(u,T)$ for every initial capital $u$. In practice, each path is simulated in four steps:
+\begin{enumerate}[nosep]
+\item simulate the claim times over $[0,T]$, with the Poisson model or with the impact model;
+\item draw an independent claim size for each claim, so that a jump of size $k$ receives $k$ claim sizes;
+\item compute the surplus immediately after each jump, $u+c\,t_j-L_j$;
+\item record bankruptcy if at least one of these values is negative.
+\end{enumerate}
+The probability of bankruptcy is estimated by the proportion of paths that lead to bankruptcy. With $20\,000$ paths, the half-width of the 95\% confidence interval, $1.96\sqrt{p(1-p)/20\,000}$, never exceeds 0.7 percentage points.
 
-The premium follows the expected value principle \cite{cours}, under which the insurer charges the expected cost of the claims over $[0,T]$ increased by a safety loading, $cT=(1+\eta)\E[N_T]\,m$. We use the same loading $\eta=20\%$ in both models. The premium is therefore €240 per year in the Poisson model and €533.3 per year in the impact model. We report the probability of bankruptcy for an initial capital of €1,000, about five mean claims, from $20\,000$ paths for each model.
+The premium follows the expected value principle, under which the insurer charges the expected cost of the claims over $[0,T]$ increased by a safety loading, $cT=(1+\eta)\E[N_T]\,m$. We use the same loading $\eta=20\%$ in both models. In the Poisson model, $\E[N_{10}]=10$, so the premium is $c=1.2\times10\times€200/10=€240$ per year. In the impact model, Equation~(\ref{eq:mean}) gives $\E[N_{10}]=22.22$, so the premium is $c=1.2\times22.22\times€200/10=€533.3$ per year. We report the probability of bankruptcy for an initial capital of €1,000, which equals five times the mean claim size, from $20\,000$ paths for each model.
 
 \subsection{Results}\label{sec:results}
 
-This subsection presents the estimated probabilities of bankruptcy and analyses the effect of the premium, of the claim size distribution and of the impact strength. Table~\ref{tab:ruine} compares three situations: the Poisson model with its premium, the impact model with its premium, and the impact model with the premium of the Poisson model. The third situation represents an insurer whose claims arrive in clusters but whose premium is calculated under the Poisson model.
+Table~\ref{tab:ruine} compares three situations: the Poisson model with its premium, the impact model with its premium, and the impact model with the premium of the Poisson model. The third situation represents an insurer whose claims arrive in clusters but whose premium is calculated under the Poisson model.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Probability of bankruptcy within ten years, $\psi(1000,10)$, estimated from $20\,000$ paths (95\% confidence intervals at most $\pm0.7$ points). The last column applies the premium of the Poisson model to the impact model.}
+\caption{Probability of bankruptcy within ten years, $\psi(1000,10)$, estimated from $20\,000$ paths (95\% confidence intervals at most $\pm0.7$ percentage points). The last column applies the premium of the Poisson model to the impact model.}
 \label{tab:ruine}
 \begin{tabular}{l|cc|c}
 \toprule
@@ -248,29 +255,32 @@ Pareto & 11.0\% & 33.7\% & 70.8\% \\
 \end{tabular}
 \end{table}
 
-An insurer who keeps the premium of the Poisson model receives €2,400 over ten years, whereas the expected payments increase from €2,000 to approximately €4,444. For exponential claim sizes, the probability of bankruptcy of this insurer consequently increases from 15.5\% to 71.9\% (Table~\ref{tab:ruine}). With the premium of the impact model, €533.3 per year, the probability of bankruptcy decreases to 35.6\%, which remains more than twice the value obtained in the Poisson model. The premium compensates for the higher mean number of claims, but not for the clusters. This difference persists for every initial capital up to €3,000 (Figure~\ref{fig:ruine}, left).
+An insurer who keeps the premium of the Poisson model receives €2,400 over ten years, whereas the expected payments increase from €2,000 to approximately €4,444. For exponential claim sizes, the probability of bankruptcy of this insurer consequently increases from 15.5\% to 71.9\% (Table~\ref{tab:ruine}). With the premium of the impact model, €533.3 per year, the probability of bankruptcy decreases to 35.6\%, which remains more than twice the value obtained in the Poisson model. The premium compensates for the higher mean number of claims, but not for the clusters. With the premium of the impact model, the insurer receives on average enough money to pay the claims and the 20\% safety loading. However, after a spontaneous claim, the insurer pays several claims within a few months, while the premium accumulates at a constant rate. A cluster that occurs early, when the surplus is still close to the initial capital of €1,000, can therefore make the surplus negative, even though the premium covers the claims on average. This gap between the two models persists for every initial capital up to €3,000 (Figure~\ref{fig:ruine}, left).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig06.pdf}
+\includegraphics[width=0.9\textwidth]{figures/fig06.pdf}
 \caption{Probability of bankruptcy within ten years as a function of the initial capital. Left: exponential claim sizes, for the Poisson model and the impact model with their own premiums, and for the impact model with the premium of the Poisson model. Right: impact model with its own premium for the five claim size distributions.}
 \label{fig:ruine}
 \end{figure}
 
-The claim size distribution has a considerably smaller effect than the arrival mechanism of the claims. With the premium of each model, the five estimates for the impact model lie between 33.7\% and 38.8\% (Figure~\ref{fig:ruine}, right). The dental tariff gives the highest probability of bankruptcy, owing to its rare but expensive bridges. Finally, both differences increase with the strength $\alpha$ of the impact (Figure~\ref{fig:alpha}). With the premium of the impact model, the probability of bankruptcy increases from 15.5\% for $\alpha=0$, which is the Poisson model, to about 38\% for $\alpha=1$.
+The claim size distribution has a considerably smaller effect than the arrival mechanism of the claims. With the premium of each model, the five estimates for the impact model lie between 33.7\% and 38.8\% (Figure~\ref{fig:ruine}, right). The dental tariff gives the highest probability of bankruptcy, because a single bridge costs €1,200, which exceeds the initial capital of €1,000 on its own.
+
+Finally, the gap between the impact model and the Poisson model increases with the strength $\alpha$ of the impact, for both premiums (Figure~\ref{fig:alpha}). With the premium of the impact model, the probability of bankruptcy increases from 15.5\% for $\alpha=0$, which is the Poisson model, to about 38\% for $\alpha=1$.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.5\textwidth]{figures/fig07.pdf}
+\includegraphics[width=0.55\textwidth]{figures/fig07.pdf}
 \caption{Probability of bankruptcy within ten years, $\psi(1000,10)$, as a function of the impact strength $\alpha$ for exponential claim sizes. The value $\alpha=0$ corresponds to the Poisson model.}
 \label{fig:alpha}
 \end{figure}
 
-These results indicate that the arrival mechanism of the claims has a much stronger effect on the probability of bankruptcy than the claim size distribution. Section~\ref{sec:props} explains which properties of the Poisson model remain valid in the impact model and which properties fail.
+
+Section~\ref{sec:props} examines which properties of the Poisson model remain valid.
 
 \section{Properties of the Poisson model in the impact model}\label{sec:props}
 
-Several properties of the Poisson model are established in \cite{cours}. This section checks whether each property remains valid in the impact model, and Table~\ref{tab:proprietes} summarises the answers.
+Risk theory establishes several properties of the Poisson model. This section examines whether each of these properties remains valid in the impact model, and Table~\ref{tab:proprietes} summarises the answers.
 
 \begin{table}[htbp]
 \centering
@@ -281,7 +291,7 @@ Several properties of the Poisson model are established in \cite{cours}. This se
 \toprule
 Property & Poisson model & Impact model \\
 \midrule
-Independent increments & yes & no, a claim affects the future \\
+Independent increments & yes & no, a claim raises later claims \\
 Stationary increments & yes & no, $\E[N_t]$ is not linear at the start \\
 Distribution of $N_t$ & Poisson, mean $\mu t$ & no simple form, $\Var>\E$ \\
 Jumps of size one & yes & no, claims at the same time \\
@@ -294,12 +304,12 @@ Exact formula, Lundberg bound & yes & no; Monte Carlo estimation \\
 \end{tabular}
 \end{table}
 
-The properties that only use the independence between claim sizes and the number of claims remain valid in the impact model. Wald's identity gives the expected total cost $S_t=\sum_{i\le N_t}Y_i$ from $\E[N_t]$, and the net profit condition uses the long-run rate of Equation~(\ref{eq:mean}). The properties that use the independent increments of the Poisson process fail. In the impact model, the number of claims $N_t$ no longer follows a Poisson distribution, and its variance exceeds its mean. The proofs of Equation~(\ref{eq:ruinexp}) and of the Lundberg bound no longer apply, because a spontaneous claim changes the distribution of later claims. The probability of bankruptcy must therefore be estimated by simulation, as in Section~\ref{sec:ruin}.
+The properties that only use the independence between claim sizes and the number of claims remain valid in the impact model. Conditioning on $N_t$ gives $\Var(S_t)=\E[N_t]\Var(Y)+\Var(N_t)\,m^2$ in both models; in the Poisson model, $\Var(N_t)=\E[N_t]=\mu t$ reduces this expression to $\mu t\,\E[Y^2]$, whereas in the impact model the term $\Var(N_t)\,m^2$ is about five times larger. Wald's identity gives the expected total cost of the claims, $\E[S_t]$ with $S_t=\sum_{i\le N_t}Y_i$, from $\E[N_t]$, and the net profit condition requires the premium per year to exceed the long-run cost of the claims per year, $\mu(1+2\alpha/\beta)\,m$, given by Equation~(\ref{eq:mean}). The properties that use the independent increments of the Poisson process fail. In the impact model, the number of claims $N_t$ no longer follows a Poisson distribution, and its variance exceeds its mean. The increments are not stationary either: Equation~(\ref{eq:mean}) gives 1.56 claims on average during the first year, against 2.33 claims per year in the long run, because no impact zone is open at the start. The proofs of Equation~(\ref{eq:ruinexp}) and of the Lundberg bound use the fact that, in the Poisson model, the future claims after any date are independent of the past claims, so the surplus process starts afresh after each claim. In the impact model, a spontaneous claim modifies the distribution of the claims that follow it, so this argument no longer applies. The probability of bankruptcy must therefore be estimated by simulation, as in Section~\ref{sec:ruin}.
 
 \section*{Conclusion}
 \addcontentsline{toc}{section}{Conclusion}
 
-This project aimed to quantify the increase in the probability of bankruptcy of an insurer when claims arrive in clusters, and to determine whether a premium derived from the mean number of claims remains adequate in this situation. To this end, we compared two models sharing the same surplus equation: the Poisson model, in which claims arrive independently, and the impact model, in which each spontaneous claim increases the probability of further claims for approximately ten months. We derived the exact mean number of claims of the impact model with the Mecke formula, validated a thinning simulator against this formula with $10\,000$ paths, analysed the role of each parameter, and estimated the probability of bankruptcy in both models from $20\,000$ paths for five claim size distributions.
+This project aimed to quantify the increase in the probability of bankruptcy of an insurer when claims arrive in clusters, and to determine whether a premium derived from the mean number of claims remains adequate in this situation. To this end, we compared two models sharing the same surplus equation: the Poisson model, in which claims arrive independently, and the impact model, in which each spontaneous claim increases the probability of further claims for approximately ten months. Since the two models differ only in the way claims arrive, this comparison isolates the effect of clusters, and the Poisson model indicates the probability of bankruptcy that an insurer would expect if it ignored clusters. We derived the exact mean number of claims of the impact model with the Mecke formula, validated a thinning simulator against this formula with $10\,000$ paths, analysed the role of each parameter, and estimated the probability of bankruptcy in both models from $20\,000$ paths for five claim size distributions.
 
 The results show that clusters of claims constitute a substantial risk that the mean number of claims does not capture. Over ten years, the impact model produces 22.2 claims on average, against 10 in the Poisson model, and the variance of the number of claims reaches about five times its mean, whereas both quantities are equal in the Poisson model. With an initial capital of €1,000 and exponential claim sizes, an insurer that applies the premium of the Poisson model, €240 per year, faces a probability of bankruptcy within ten years of 71.9\%, compared with 15.5\% in the Poisson model. The premium of the impact model, €533.3 per year, restores the 20\% safety loading on the expected cost, yet the probability of bankruptcy remains 35.6\%, more than twice the value of the Poisson model. This difference increases with the impact strength $\alpha$ and persists for every initial capital up to €3,000. In contrast, the claim size distribution modifies the probability of bankruptcy by at most five percentage points. From a theoretical perspective, the properties of the Poisson model that rely only on the independence between claim sizes and the number of claims, such as Wald's identity and the net profit condition, remain valid in the impact model, whereas the exact formula and the Lundberg bound no longer apply. To our knowledge, no previous study has quantified the probability of bankruptcy in the impact model, so a direct comparison with published results is not possible.
 
@@ -316,11 +326,10 @@ For insurers, these results imply that a premium derived solely from the mean nu
 
 During the preparation of this report, the authors used Claude (Anthropic) to help write the simulation code and to improve the structure and the English of the text. The authors reviewed and edited all the content, checked every result, and take full responsibility for this report.
 
-\begin{thebibliography}{4}
-\bibitem{cours} M. ALBERT, ``Poisson processes and applications in actuarial science and reliability,'' Lecture notes, 5 ModIA, INSA Toulouse, 2026.
+\begin{thebibliography}{3}
 \bibitem{hillairet} C. HILLAIRET and A. RÉVEILLAC, ``On the chaotic expansion for counting processes,'' \emph{Electronic Journal of Probability}, vol. 29, paper 131, 2024.
 \bibitem{chen} Y. CHEN, ``Thinning algorithms for simulating point processes,'' 2016.
-\bibitem{sujet} A. RÉVEILLAC, ``A simple model of self-exciting counting process in a Cramér--Lundberg type model,'' BE subject, 5 ModIA, INSA Toulouse, 2026.
+\bibitem{sujet} A. RÉVEILLAC, ``A simple model of self-exciting counting process in a Cramér--Lundberg type model,'' Project description, 5 ModIA, INSA Toulouse, 2026.
 \end{thebibliography}
 
 \end{document}

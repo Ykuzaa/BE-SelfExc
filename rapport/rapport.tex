@@ -135,16 +135,7 @@ We set $\mu=1$ claim per year, so that time is measured in mean delays between s
 
 Since the premium depends on the mean number of claims, the first step consists in computing this mean exactly for the impact model. This section derives a formula for $\E[N_t]$ and compares this formula with simulations.
 
-For spontaneous claims, $\E[N^{(1)}_t]=\mu t$, since the spontaneous claims follow a Poisson process. For induced claims, Equation~(\ref{eq:N}) contains a double sum over pairs of distinct points. The Mecke formula for Poisson random measures \cite{hillairet} expresses the expectation of a sum over pairs of distinct points as a double integral over the rectangle\footnote{The project description \cite{sujet} writes the integral in $t_2$ over $[0,t_1]$. Since the height of the impact zone is zero for $t_2<t_1$, the variable $t_1$ must be integrated over $[0,t_2]$.}:
-\begin{equation}\label{eq:mecke}
-\E[N^{(2)}_t]=2\int_0^t\!\!\int_0^{t_2}\!\!\int_0^M\!\!\int_0^M \ind_{\theta_1\le\mu}\,\ind_{\mu<\theta_2\le\mu+\Phi(t_2-t_1)}\,d\theta_2\,d\theta_1\,dt_1\,dt_2 .
-\end{equation}
-The integral in $\theta_1$ equals $\mu$, and the integral in $\theta_2$ equals the height of the impact zone, $\Phi(t_2-t_1)$. Equation~(\ref{eq:mecke}) therefore becomes
-\[
-\E[N^{(2)}_t]=2\mu\int_0^t\!\!\int_0^{t_2}\alpha e^{-\beta(t_2-t_1)}\,dt_1\,dt_2
-=2\mu\frac{\alpha}{\beta}\int_0^t\big(1-e^{-\beta t_2}\big)\,dt_2 ,
-\]
-and, for every $t\ge0$,
+For spontaneous claims, $\E[N^{(1)}_t]=\mu t$, since the spontaneous claims follow a Poisson process. For induced claims, Equation~(\ref{eq:N}) contains a double sum over pairs of points. The Mecke formula for Poisson random measures \cite{hillairet} turns the expectation of this sum into an integral over the rectangle, which can be computed explicitly with the exponential kernel. For every $t\ge0$, we obtain
 \begin{equation}\label{eq:mean}
 \E[N_t]=\mu t+2\,\frac{\mu\alpha}{\beta}\Big(t-\frac{1-e^{-\beta t}}{\beta}\Big),
 \qquad
@@ -327,7 +318,7 @@ For insurers, these results imply that a premium derived solely from the mean nu
 \section*{AI disclosure statement}
 \addcontentsline{toc}{section}{AI disclosure statement}
 
-During the preparation of this report, the authors used Claude (Anthropic) to help write the simulation code and to improve the structure and the English of the text. The authors reviewed and edited all the content, checked every result, and take full responsibility for this report.
+During the preparation of this report, we used Claude (Anthropic) to help write the simulation code and to improve the structure and the English of the text. We reviewed and edited all the content, checked every result, and take full responsibility for this report.
 
 \begin{thebibliography}{3}
 \bibitem{hillairet} C. HILLAIRET and A. RÉVEILLAC, ``On the chaotic expansion for counting processes,'' \emph{Electronic Journal of Probability}, vol. 29, paper 131, 2024.

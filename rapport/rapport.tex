@@ -64,6 +64,7 @@ Rebecca Coles
 
 \vfill
 ENSEEIHT -- INSA Toulouse, Department of Mathematical Engineering (GMM)\\[0.5em]
+December 2026\\[0.5em]
 Academic year 2026--2027
 \end{titlepage}
 
@@ -162,9 +163,9 @@ To validate the simulator, we compare Equation~(\ref{eq:mean}) with the mean of 
 
 \section{Role of the parameters}\label{sec:param}
 
-Two insurers with the same mean number of claims may face substantially different probabilities of bankruptcy when the claims of one of them arrive in clusters. This section quantifies clusters by means of two indicators. The first indicator is the ratio $\Var(N_T)/\E[N_T]$, which equals 1 in the Poisson model and exceeds 1 when claims arrive in clusters. The second indicator, $P(\text{multi})$, is the probability that, over the ten years, at least one point falls inside several impact zones and therefore creates several simultaneous claims; this probability equals 0 in the Poisson model.
+Two insurers with the same mean number of claims may face substantially different probabilities of bankruptcy when the claims of one of them arrive in clusters. This section quantifies clusters by means of two indicators. The first indicator is the ratio $\Var(N_T)/\E[N_T]$, which equals 1 in the Poisson model and exceeds 1 when claims arrive in clusters. The second indicator, $\mathbb P(\text{multi})$, is the probability that, over the ten years, at least one point falls inside several impact zones and therefore creates several simultaneous claims; this probability equals 0 in the Poisson model.
 
-We vary one parameter at a time, while the other two parameters keep the reference values of Section~\ref{sec:values}. Table~\ref{tab:params} gives the mean from Equation~(\ref{eq:mean}), together with the variance and $P(\text{multi})$ estimated from $2\,000$ simulated paths of the impact model for each row.
+We vary one parameter at a time, while the other two parameters keep the reference values of Section~\ref{sec:values}. Table~\ref{tab:params} gives the mean from Equation~(\ref{eq:mean}), together with the variance and $\mathbb P(\text{multi})$ estimated from $2\,000$ simulated paths of the impact model for each row.
 
 \begin{table}[htbp]
 \centering
@@ -173,7 +174,7 @@ We vary one parameter at a time, while the other two parameters keep the referen
 \label{tab:params}
 \begin{tabular}{ccc|cccc}
 \toprule
-$\mu$ & $\alpha$ & $\beta$ & $\E[N_T]$ & $\Var(N_T)$ & $\Var/\E$ & $P(\text{multi})$ \\
+$\mu$ & $\alpha$ & $\beta$ & $\E[N_T]$ & $\Var(N_T)$ & $\Var/\E$ & $\mathbb P(\text{multi})$ \\
 \midrule
 0.5 & 0.8 & 1.2 & 11.11 & 43.6 & 3.93 & 0.41 \\
 1.0 & 0.8 & 1.2 & 22.22 & 108.8 & 4.90 & 0.73 \\
@@ -246,7 +247,7 @@ Table~\ref{tab:ruine} compares three situations: the Poisson model with its prem
 & \multicolumn{2}{c|}{Premium of each model} & Premium of the Poisson model \\
 Claim sizes & Poisson model & Impact model & Impact model \\
 \midrule
-Dental & 22.9\% & 38.8\% & 71.3\% \\
+Dental tariff & 22.9\% & 38.8\% & 71.3\% \\
 Exponential & 15.5\% & 35.6\% & 71.9\% \\
 Gamma & 11.0\% & 34.2\% & 72.7\% \\
 Log-normal & 17.6\% & 36.8\% & 70.5\% \\
@@ -264,14 +265,16 @@ An insurer who keeps the premium of the Poisson model receives €2,400 over ten
 \label{fig:ruine}
 \end{figure}
 
+We can also estimate the premium that brings the probability of bankruptcy of the impact model down to the level of the Poisson model. For exponential claim sizes and an initial capital of €1,000, we estimated the probability of bankruptcy of the impact model for 23 premiums between €450 and €1,000 per year, using the same $20\,000$ claim-arrival paths, and interpolated linearly between these premiums. The level of the Poisson model, 15.5\%, is reached for a premium of about €856 per year. This premium corresponds to a safety loading of about 93\%, instead of 20\%.
+
 The claim size distribution has a considerably smaller effect than the arrival mechanism of the claims. With the premium of each model, the five estimates for the impact model lie between 33.7\% and 38.8\% (Figure~\ref{fig:ruine}, right). The dental tariff gives the highest probability of bankruptcy, because a single bridge costs €1,200, which exceeds the initial capital of €1,000 on its own.
 
-Finally, the gap between the impact model and the Poisson model increases with the strength $\alpha$ of the impact, for both premiums (Figure~\ref{fig:alpha}). With the premium of the impact model, the probability of bankruptcy increases from 15.5\% for $\alpha=0$, which is the Poisson model, to about 38\% for $\alpha=1$.
+Finally, the gap between the impact model and the Poisson model increases with the strength $\alpha$ of the impact, for both premiums (Figure~\ref{fig:alpha}). With the premium of the impact model, the probability of bankruptcy increases from about 16\% for $\alpha=0$, which is the Poisson model, to about 38\% for $\alpha=1$. The value at $\alpha=0$ in Figure~\ref{fig:alpha}, 16.3\%, differs slightly from the 15.5\% of Table~\ref{tab:ruine}: the figure uses $10\,000$ new simulated paths per point, against $20\,000$ in the table, and the difference lies within the Monte Carlo error.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\textwidth]{figures/fig07.pdf}
-\caption{Probability of bankruptcy within ten years, $\psi(1000,10)$, as a function of the impact strength $\alpha$ for exponential claim sizes. The value $\alpha=0$ corresponds to the Poisson model.}
+\caption{Probability of bankruptcy within ten years, $\psi(1000,10)$, as a function of the impact strength $\alpha$ for exponential claim sizes, estimated from $10\,000$ paths per point. The value $\alpha=0$ corresponds to the Poisson model.}
 \label{fig:alpha}
 \end{figure}
 
